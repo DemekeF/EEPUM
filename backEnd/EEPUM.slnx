@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/Api/">
+    <Project Path="Api/EEPUM.Api.csproj" />
+  </Folder>
+  <Folder Name="/Application/">
+    <Project Path="Application/EEPUM.Application.csproj" />
+  </Folder>
+  <Folder Name="/Domain/">
+    <Project Path="Domain/EEPUM.Domain.csproj" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Infrastructure/EEPUM.Infrastructure.csproj" />
+  </Folder>
+</Solution>
