@@ -1,469 +1,476 @@
 <div class="member-form-container">
 
   <div class="form-header">
-    <h2>{{ memberId ? 'Edit Member' : 'New Member Registration' }}</h2>
+    <h2>{{ formTitle() }}</h2>
     <p class="subtitle">Save each section to continue to the next</p>
   </div>
 
-  <div *ngIf="isLoading" class="loading-state">
+  <div *ngIf="isLoading()" class="loading-state">
     <mat-spinner diameter="48"></mat-spinner>
     <p>Loading member data...</p>
   </div>
 
-  <div *ngIf="!isLoading">
+  <div *ngIf="!isLoading()">
 
-    <!-- ========== STEP INDICATOR (only this is visible) ========== -->
+    <!-- ========== STEP INDICATOR ========== -->
     <div class="step-indicator">
       <span class="step"
-            [class.step-active]="selectedTabIndex === 0"
-            [class.step-done]="!!memberId && selectedTabIndex > 0">
+            [class.step-active]="selectedTabIndex() === 0"
+            [class.step-done]="!!memberId() && selectedTabIndex() > 0">
         1. Personal Info
       </span>
       <span class="step"
-            [class.step-active]="selectedTabIndex === 1"
-            [class.step-done]="selectedTabIndex > 1"
-            [class.step-locked]="!sectionsUnlocked">
+            [class.step-active]="selectedTabIndex() === 1"
+            [class.step-done]="selectedTabIndex() > 1"
+            [class.step-locked]="!sectionsUnlocked()">
         2. Education
       </span>
       <span class="step"
-            [class.step-active]="selectedTabIndex === 2"
-            [class.step-done]="selectedTabIndex > 2"
-            [class.step-locked]="!sectionsUnlocked">
+            [class.step-active]="selectedTabIndex() === 2"
+            [class.step-done]="selectedTabIndex() > 2"
+            [class.step-locked]="!sectionsUnlocked()">
         3. Training
       </span>
       <span class="step"
-            [class.step-active]="selectedTabIndex === 3"
-            [class.step-done]="selectedTabIndex > 3"
-            [class.step-locked]="!sectionsUnlocked">
+            [class.step-active]="selectedTabIndex() === 3"
+            [class.step-done]="selectedTabIndex() > 3"
+            [class.step-locked]="!sectionsUnlocked()">
         4. Experience
       </span>
       <span class="step"
-            [class.step-active]="selectedTabIndex === 4"
-            [class.step-done]="selectedTabIndex > 4"
-            [class.step-locked]="!sectionsUnlocked">
+            [class.step-active]="selectedTabIndex() === 4"
+            [class.step-done]="selectedTabIndex() > 4"
+            [class.step-locked]="!sectionsUnlocked()">
         5. Leadership
       </span>
       <span class="step"
-            [class.step-active]="selectedTabIndex === 5"
-            [class.step-done]="selectedTabIndex > 5"
-            [class.step-locked]="!sectionsUnlocked">
+            [class.step-active]="selectedTabIndex() === 5"
+            [class.step-done]="selectedTabIndex() > 5"
+            [class.step-locked]="!sectionsUnlocked()">
         6. Reward
       </span>
     </div>
 
-    <!-- Hide the default Material tab labels -->
-    <mat-tab-group class="member-tabs hide-tab-header"
-                   [(selectedIndex)]="selectedTabIndex"
-                   [animationDuration]="'0ms'">
+    <!-- ========== WIZARD BODY (no mat-tab-group — plain ngSwitch) ========== -->
+    <div class="member-tabs" [ngSwitch]="selectedTabIndex()">
 
-      <!-- 1. PERSONAL INFO -->
-      <mat-tab label="Personal Info">
-        <div class="tab-content">
-          <form [formGroup]="personalInfoForm" class="form-grid">
-            <mat-form-field appearance="outline">
-              <mat-label>Members ID Number</mat-label>
-              <input matInput formControlName="memberIdNumber" placeholder="MEM-2026-001">
-              <mat-error *ngIf="personalInfoForm.get('memberIdNumber')?.hasError('required')">Required</mat-error>
-            </mat-form-field>
+      <!-- ==================== 1. PERSONAL INFO ==================== -->
+      <div *ngSwitchCase="0" class="tab-content">
+        <form [formGroup]="personalInfoForm" class="form-grid">
+          <mat-form-field appearance="outline">
+            <mat-label>Members ID Number</mat-label>
+            <input matInput formControlName="memberIdNumber" placeholder="MEM-2026-001">
+            <mat-error *ngIf="personalInfoForm.get('memberIdNumber')?.hasError('required')">Required</mat-error>
+          </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Full Name</mat-label>
-              <input matInput formControlName="fullName">
-              <mat-error *ngIf="personalInfoForm.get('fullName')?.hasError('required')">Required</mat-error>
-            </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Full Name</mat-label>
+            <input matInput formControlName="fullName">
+            <mat-error *ngIf="personalInfoForm.get('fullName')?.hasError('required')">Required</mat-error>
+          </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Sex</mat-label>
-              <mat-select formControlName="sex">
-                <mat-option [value]="1">Male</mat-option>
-                <mat-option [value]="2">Female</mat-option>
-              </mat-select>
-            </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Sex</mat-label>
+            <mat-select formControlName="sex">
+              <mat-option [value]="1">Male</mat-option>
+              <mat-option [value]="2">Female</mat-option>
+            </mat-select>
+          </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>G'Father's Name</mat-label>
-              <input matInput formControlName="gFatherName">
-            </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>G'Father's Name</mat-label>
+            <input matInput formControlName="gFatherName">
+          </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Birth Date</mat-label>
-              <input matInput [matDatepicker]="birthPicker" formControlName="birthDate">
-              <mat-datepicker-toggle matSuffix [for]="birthPicker"></mat-datepicker-toggle>
-              <mat-datepicker #birthPicker></mat-datepicker>
-            </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Birth Date</mat-label>
+            <input matInput [matDatepicker]="birthPicker" formControlName="birthDate">
+            <mat-datepicker-toggle matSuffix [for]="birthPicker"></mat-datepicker-toggle>
+            <mat-datepicker #birthPicker></mat-datepicker>
+          </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Starting Date</mat-label>
-              <input matInput [matDatepicker]="startPicker" formControlName="startingDate">
-              <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
-              <mat-datepicker #startPicker></mat-datepicker>
-            </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Starting Date</mat-label>
+            <input matInput [matDatepicker]="startPicker" formControlName="startingDate">
+            <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Email</mat-label>
-              <input matInput type="email" formControlName="email">
-            </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Email</mat-label>
+            <input matInput type="email" formControlName="email">
+          </mat-form-field>
 
-            <mat-form-field appearance="outline">
-              <mat-label>Mobile Phone</mat-label>
-              <input matInput formControlName="mobilePhone" placeholder="+2519...">
-              <mat-error *ngIf="personalInfoForm.get('mobilePhone')?.hasError('required')">Required</mat-error>
-            </mat-form-field>
-          </form>
+         <mat-form-field appearance="outline">
+         <mat-label>Mobile Phone</mat-label>
+          <input matInput formControlName="mobilePhone" placeholder="+2519...">
+          <mat-error *ngIf="personalInfoForm.get('mobilePhone')?.hasError('required')">Required</mat-error>
+        </mat-form-field>
 
-          <div class="step-actions">
-            <button mat-raised-button color="primary"
-                    (click)="saveAndNextPersonalInfo()"
-                    [disabled]="savingPersonalInfo">
-              <mat-spinner *ngIf="savingPersonalInfo" diameter="18" class="btn-spinner"></mat-spinner>
-              {{ savingPersonalInfo ? 'Saving...' : (memberId ? 'Save & Next' : 'Create & Next') }}
-              <mat-icon *ngIf="!savingPersonalInfo">arrow_forward</mat-icon>
+        <!-- Photo (browse from disk) -->
+        <div class="photo-upload-field">
+          <label class="photo-upload-label">Photo</label>
+
+          <div class="photo-preview-wrap" *ngIf="photoPreview()">
+            <img [src]="photoPreview()" alt="Member photo preview" class="photo-preview">
+            <button mat-icon-button color="warn" type="button"
+                    (click)="clearPhoto()" matTooltip="Remove photo">
+              <mat-icon>close</mat-icon>
             </button>
           </div>
+
+          <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)">
+
+          <button mat-stroked-button type="button" (click)="photoInput.click()">
+            <mat-icon>photo_camera</mat-icon>
+            {{ photoPreview() ? 'Change Photo' : 'Browse Photo' }}
+          </button>
+          <p class="photo-hint">JPG or PNG, up to 2MB</p>
         </div>
-      </mat-tab>
+        </form>
 
-      <!-- 2. EDUCATION -->
-      <mat-tab label="Education" [disabled]="!sectionsUnlocked">
-        <div class="tab-content">
-          <form [formGroup]="educationForm">
-            <div formArrayName="rows">
-              <div *ngFor="let row of educationRows.controls; let i = index"
-                   [formGroupName]="i"
-                   class="section-row"
-                   [class.section-row-readonly]="row.get('id')?.value">
+        <div class="step-actions">
+          <button mat-raised-button color="primary"
+                  (click)="saveAndNextPersonalInfo()"
+                  [disabled]="savingPersonalInfo()">
+            <mat-spinner *ngIf="savingPersonalInfo()" diameter="18" class="btn-spinner"></mat-spinner>
+            {{ savingPersonalInfo() ? 'Saving...' : (memberId() ? 'Save & Next' : 'Create & Next') }}
+            <mat-icon *ngIf="!savingPersonalInfo()">arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Education Type</mat-label>
-                  <input matInput formControlName="educationType" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+      <!-- ==================== 2. EDUCATION ==================== -->
+      <div *ngSwitchCase="1" class="tab-content">
+        <form [formGroup]="educationForm">
+          <div formArrayName="rows">
+            <div *ngFor="let row of educationRows.controls; let i = index"
+                 [formGroupName]="i"
+                 class="section-row"
+                 [class.section-row-readonly]="row.get('id')?.value">
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Achievement</mat-label>
-                  <input matInput formControlName="achievement" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Education Type</mat-label>
+                <input matInput formControlName="educationType" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>School / College / University</mat-label>
-                  <input matInput formControlName="schoolCollegeUniversity" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Achievement</mat-label>
+                <input matInput formControlName="achievement" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Date</mat-label>
-                  <input matInput [matDatepicker]="eduDate" formControlName="date" [readonly]="row.get('id')?.value">
-                  <mat-datepicker-toggle matSuffix [for]="eduDate" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
-                  <mat-datepicker #eduDate></mat-datepicker>
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>School / College / University</mat-label>
+                <input matInput formControlName="schoolCollegeUniversity" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Remark</mat-label>
-                  <input matInput formControlName="remark" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Date</mat-label>
+                <input matInput [matDatepicker]="eduDate" formControlName="date" [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="eduDate" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <mat-datepicker #eduDate></mat-datepicker>
+              </mat-form-field>
 
-                <button mat-icon-button color="warn" type="button"
-                        *ngIf="!row.get('id')?.value"
-                        (click)="removeEducationRow(i)" matTooltip="Remove">
-                  <mat-icon>delete</mat-icon>
-                </button>
+              <mat-form-field appearance="outline">
+                <mat-label>Remark</mat-label>
+                <input matInput formControlName="remark" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
-                  <mat-icon>lock</mat-icon>
-                </span>
-              </div>
+              <button mat-icon-button color="warn" type="button"
+                      *ngIf="!row.get('id')?.value"
+                      (click)="removeEducationRow(i)" matTooltip="Remove">
+                <mat-icon>delete</mat-icon>
+              </button>
+
+              <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
+                <mat-icon>lock</mat-icon>
+              </span>
             </div>
-
-            <button mat-stroked-button type="button" (click)="addEducationRow()" class="add-btn">
-              <mat-icon>add</mat-icon> Add Education
-            </button>
-          </form>
-
-          <div class="step-actions">
-            <button mat-stroked-button (click)="goToTab(0)">
-              <mat-icon>arrow_back</mat-icon> Back
-            </button>
-            <button mat-raised-button color="primary"
-                    (click)="saveAndNextEducation()"
-                    [disabled]="savingEducation">
-              <mat-spinner *ngIf="savingEducation" diameter="18" class="btn-spinner"></mat-spinner>
-              {{ savingEducation ? 'Saving...' : 'Save & Next' }}
-              <mat-icon *ngIf="!savingEducation">arrow_forward</mat-icon>
-            </button>
           </div>
+
+          <button mat-stroked-button type="button" (click)="addEducationRow()" class="add-btn">
+            <mat-icon>add</mat-icon> Add Education
+          </button>
+        </form>
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="goToTab(0)">
+            <mat-icon>arrow_back</mat-icon> Back
+          </button>
+          <button mat-raised-button color="primary"
+                  (click)="saveAndNextEducation()"
+                  [disabled]="savingEducation()">
+            <mat-spinner *ngIf="savingEducation()" diameter="18" class="btn-spinner"></mat-spinner>
+            {{ savingEducation() ? 'Saving...' : 'Save & Next' }}
+            <mat-icon *ngIf="!savingEducation()">arrow_forward</mat-icon>
+          </button>
         </div>
-      </mat-tab>
+      </div>
 
-      <!-- 3. TRAINING -->
-      <mat-tab label="Training" [disabled]="!sectionsUnlocked">
-        <div class="tab-content">
-          <form [formGroup]="trainingForm">
-            <div formArrayName="rows">
-              <div *ngFor="let row of trainingRows.controls; let i = index"
-                   [formGroupName]="i"
-                   class="section-row"
-                   [class.section-row-readonly]="row.get('id')?.value">
+      <!-- ==================== 3. TRAINING ==================== -->
+      <div *ngSwitchCase="2" class="tab-content">
+        <form [formGroup]="trainingForm">
+          <div formArrayName="rows">
+            <div *ngFor="let row of trainingRows.controls; let i = index"
+                 [formGroupName]="i"
+                 class="section-row"
+                 [class.section-row-readonly]="row.get('id')?.value">
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Type of Training</mat-label>
-                  <input matInput formControlName="typeOfTraining" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Type of Training</mat-label>
+                <input matInput formControlName="typeOfTraining" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Name of Institution</mat-label>
-                  <input matInput formControlName="nameOfInstitution" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Name of Institution</mat-label>
+                <input matInput formControlName="nameOfInstitution" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Beginning Date</mat-label>
-                  <input matInput [matDatepicker]="trainStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
-                  <mat-datepicker-toggle matSuffix [for]="trainStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
-                  <mat-datepicker #trainStart></mat-datepicker>
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Beginning Date</mat-label>
+                <input matInput [matDatepicker]="trainStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="trainStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <mat-datepicker #trainStart></mat-datepicker>
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Ending Date</mat-label>
-                  <input matInput [matDatepicker]="trainEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
-                  <mat-datepicker-toggle matSuffix [for]="trainEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
-                  <mat-datepicker #trainEnd></mat-datepicker>
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Ending Date</mat-label>
+                <input matInput [matDatepicker]="trainEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="trainEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <mat-datepicker #trainEnd></mat-datepicker>
+              </mat-form-field>
 
-                <button mat-icon-button color="warn" type="button"
-                        *ngIf="!row.get('id')?.value"
-                        (click)="removeTrainingRow(i)" matTooltip="Remove">
-                  <mat-icon>delete</mat-icon>
-                </button>
+              <button mat-icon-button color="warn" type="button"
+                      *ngIf="!row.get('id')?.value"
+                      (click)="removeTrainingRow(i)" matTooltip="Remove">
+                <mat-icon>delete</mat-icon>
+              </button>
 
-                <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
-                  <mat-icon>lock</mat-icon>
-                </span>
-              </div>
+              <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
+                <mat-icon>lock</mat-icon>
+              </span>
             </div>
-
-            <button mat-stroked-button type="button" (click)="addTrainingRow()" class="add-btn">
-              <mat-icon>add</mat-icon> Add Training
-            </button>
-          </form>
-
-          <div class="step-actions">
-            <button mat-stroked-button (click)="goToTab(1)">
-              <mat-icon>arrow_back</mat-icon> Back
-            </button>
-            <button mat-raised-button color="primary"
-                    (click)="saveAndNextTraining()"
-                    [disabled]="savingTraining">
-              <mat-spinner *ngIf="savingTraining" diameter="18" class="btn-spinner"></mat-spinner>
-              {{ savingTraining ? 'Saving...' : 'Save & Next' }}
-              <mat-icon *ngIf="!savingTraining">arrow_forward</mat-icon>
-            </button>
           </div>
+
+          <button mat-stroked-button type="button" (click)="addTrainingRow()" class="add-btn">
+            <mat-icon>add</mat-icon> Add Training
+          </button>
+        </form>
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="goToTab(1)">
+            <mat-icon>arrow_back</mat-icon> Back
+          </button>
+          <button mat-raised-button color="primary"
+                  (click)="saveAndNextTraining()"
+                  [disabled]="savingTraining()">
+            <mat-spinner *ngIf="savingTraining()" diameter="18" class="btn-spinner"></mat-spinner>
+            {{ savingTraining() ? 'Saving...' : 'Save & Next' }}
+            <mat-icon *ngIf="!savingTraining()">arrow_forward</mat-icon>
+          </button>
         </div>
-      </mat-tab>
+      </div>
 
-      <!-- 4. EXPERIENCE -->
-      <mat-tab label="Experience" [disabled]="!sectionsUnlocked">
-        <div class="tab-content">
-          <form [formGroup]="otherExperienceForm">
-            <div formArrayName="rows">
-              <div *ngFor="let row of otherExperienceRows.controls; let i = index"
-                   [formGroupName]="i"
-                   class="section-row"
-                   [class.section-row-readonly]="row.get('id')?.value">
+      <!-- ==================== 4. OTHER EXPERIENCE ==================== -->
+      <div *ngSwitchCase="3" class="tab-content">
+        <form [formGroup]="otherExperienceForm">
+          <div formArrayName="rows">
+            <div *ngFor="let row of otherExperienceRows.controls; let i = index"
+                 [formGroupName]="i"
+                 class="section-row"
+                 [class.section-row-readonly]="row.get('id')?.value">
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Job Title</mat-label>
-                  <input matInput formControlName="jobTitle" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Job Title</mat-label>
+                <input matInput formControlName="jobTitle" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Company / Region / City / Worda</mat-label>
-                  <input matInput formControlName="companyRegionCityWorda" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Company / Region / City / Worda</mat-label>
+                <input matInput formControlName="companyRegionCityWorda" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Beginning Date</mat-label>
-                  <input matInput [matDatepicker]="oeStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
-                  <mat-datepicker-toggle matSuffix [for]="oeStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
-                  <mat-datepicker #oeStart></mat-datepicker>
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Beginning Date</mat-label>
+                <input matInput [matDatepicker]="oeStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="oeStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <mat-datepicker #oeStart></mat-datepicker>
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Ending Date</mat-label>
-                  <input matInput [matDatepicker]="oeEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
-                  <mat-datepicker-toggle matSuffix [for]="oeEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
-                  <mat-datepicker #oeEnd></mat-datepicker>
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Ending Date</mat-label>
+                <input matInput [matDatepicker]="oeEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="oeEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <mat-datepicker #oeEnd></mat-datepicker>
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Service Years / Experience</mat-label>
-                  <input matInput formControlName="serviceYearsExperience" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Service Years / Experience</mat-label>
+                <input matInput formControlName="serviceYearsExperience" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <button mat-icon-button color="warn" type="button"
-                        *ngIf="!row.get('id')?.value"
-                        (click)="removeOtherExperienceRow(i)" matTooltip="Remove">
-                  <mat-icon>delete</mat-icon>
-                </button>
+              <button mat-icon-button color="warn" type="button"
+                      *ngIf="!row.get('id')?.value"
+                      (click)="removeOtherExperienceRow(i)" matTooltip="Remove">
+                <mat-icon>delete</mat-icon>
+              </button>
 
-                <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
-                  <mat-icon>lock</mat-icon>
-                </span>
-              </div>
+              <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
+                <mat-icon>lock</mat-icon>
+              </span>
             </div>
-
-            <button mat-stroked-button type="button" (click)="addOtherExperienceRow()" class="add-btn">
-              <mat-icon>add</mat-icon> Add Experience
-            </button>
-          </form>
-
-          <div class="step-actions">
-            <button mat-stroked-button (click)="goToTab(2)">
-              <mat-icon>arrow_back</mat-icon> Back
-            </button>
-            <button mat-raised-button color="primary"
-                    (click)="saveAndNextOtherExperience()"
-                    [disabled]="savingOtherExperience">
-              <mat-spinner *ngIf="savingOtherExperience" diameter="18" class="btn-spinner"></mat-spinner>
-              {{ savingOtherExperience ? 'Saving...' : 'Save & Next' }}
-              <mat-icon *ngIf="!savingOtherExperience">arrow_forward</mat-icon>
-            </button>
           </div>
+
+          <button mat-stroked-button type="button" (click)="addOtherExperienceRow()" class="add-btn">
+            <mat-icon>add</mat-icon> Add Experience
+          </button>
+        </form>
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="goToTab(2)">
+            <mat-icon>arrow_back</mat-icon> Back
+          </button>
+          <button mat-raised-button color="primary"
+                  (click)="saveAndNextOtherExperience()"
+                  [disabled]="savingOtherExperience()">
+            <mat-spinner *ngIf="savingOtherExperience()" diameter="18" class="btn-spinner"></mat-spinner>
+            {{ savingOtherExperience() ? 'Saving...' : 'Save & Next' }}
+            <mat-icon *ngIf="!savingOtherExperience()">arrow_forward</mat-icon>
+          </button>
         </div>
-      </mat-tab>
+      </div>
 
-      <!-- 5. LEADERSHIP -->
-      <mat-tab label="Leadership" [disabled]="!sectionsUnlocked">
-        <div class="tab-content">
-          <form [formGroup]="leadershipForm">
-            <div formArrayName="rows">
-              <div *ngFor="let row of leadershipRows.controls; let i = index"
-                   [formGroupName]="i"
-                   class="section-row"
-                   [class.section-row-readonly]="row.get('id')?.value">
+      <!-- ==================== 5. LEADERSHIP SERVICE ==================== -->
+      <div *ngSwitchCase="4" class="tab-content">
+        <form [formGroup]="leadershipForm">
+          <div formArrayName="rows">
+            <div *ngFor="let row of leadershipRows.controls; let i = index"
+                 [formGroupName]="i"
+                 class="section-row"
+                 [class.section-row-readonly]="row.get('id')?.value">
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Type of Experience</mat-label>
-                  <input matInput formControlName="typeOfExperience" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Type of Experience</mat-label>
+                <input matInput formControlName="typeOfExperience" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Company / Region / City / Worda</mat-label>
-                  <input matInput formControlName="companyRegionCityWorda" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Company / Region / City / Worda</mat-label>
+                <input matInput formControlName="companyRegionCityWorda" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Beginning Date</mat-label>
-                  <input matInput [matDatepicker]="ldStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
-                  <mat-datepicker-toggle matSuffix [for]="ldStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
-                  <mat-datepicker #ldStart></mat-datepicker>
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Beginning Date</mat-label>
+                <input matInput [matDatepicker]="ldStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="ldStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <mat-datepicker #ldStart></mat-datepicker>
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Ending Date</mat-label>
-                  <input matInput [matDatepicker]="ldEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
-                  <mat-datepicker-toggle matSuffix [for]="ldEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
-                  <mat-datepicker #ldEnd></mat-datepicker>
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Ending Date</mat-label>
+                <input matInput [matDatepicker]="ldEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="ldEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <mat-datepicker #ldEnd></mat-datepicker>
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Salary</mat-label>
-                  <input matInput type="number" formControlName="salary" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Salary</mat-label>
+                <input matInput type="number" formControlName="salary" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <button mat-icon-button color="warn" type="button"
-                        *ngIf="!row.get('id')?.value"
-                        (click)="removeLeadershipRow(i)" matTooltip="Remove">
-                  <mat-icon>delete</mat-icon>
-                </button>
+              <button mat-icon-button color="warn" type="button"
+                      *ngIf="!row.get('id')?.value"
+                      (click)="removeLeadershipRow(i)" matTooltip="Remove">
+                <mat-icon>delete</mat-icon>
+              </button>
 
-                <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
-                  <mat-icon>lock</mat-icon>
-                </span>
-              </div>
+              <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
+                <mat-icon>lock</mat-icon>
+              </span>
             </div>
-
-            <button mat-stroked-button type="button" (click)="addLeadershipRow()" class="add-btn">
-              <mat-icon>add</mat-icon> Add Leadership
-            </button>
-          </form>
-
-          <div class="step-actions">
-            <button mat-stroked-button (click)="goToTab(3)">
-              <mat-icon>arrow_back</mat-icon> Back
-            </button>
-            <button mat-raised-button color="primary"
-                    (click)="saveAndNextLeadership()"
-                    [disabled]="savingLeadership">
-              <mat-spinner *ngIf="savingLeadership" diameter="18" class="btn-spinner"></mat-spinner>
-              {{ savingLeadership ? 'Saving...' : 'Save & Next' }}
-              <mat-icon *ngIf="!savingLeadership">arrow_forward</mat-icon>
-            </button>
           </div>
+
+          <button mat-stroked-button type="button" (click)="addLeadershipRow()" class="add-btn">
+            <mat-icon>add</mat-icon> Add Leadership
+          </button>
+        </form>
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="goToTab(3)">
+            <mat-icon>arrow_back</mat-icon> Back
+          </button>
+          <button mat-raised-button color="primary"
+                  (click)="saveAndNextLeadership()"
+                  [disabled]="savingLeadership()">
+            <mat-spinner *ngIf="savingLeadership()" diameter="18" class="btn-spinner"></mat-spinner>
+            {{ savingLeadership() ? 'Saving...' : 'Save & Next' }}
+            <mat-icon *ngIf="!savingLeadership()">arrow_forward</mat-icon>
+          </button>
         </div>
-      </mat-tab>
+      </div>
 
-      <!-- 6. REWARD -->
-      <mat-tab label="Reward" [disabled]="!sectionsUnlocked">
-        <div class="tab-content">
-          <form [formGroup]="rewardForm">
-            <div formArrayName="rows">
-              <div *ngFor="let row of rewardRows.controls; let i = index"
-                   [formGroupName]="i"
-                   class="section-row"
-                   [class.section-row-readonly]="row.get('id')?.value">
+      <!-- ==================== 6. REWARD (final step) ==================== -->
+      <div *ngSwitchCase="5" class="tab-content">
+        <form [formGroup]="rewardForm">
+          <div formArrayName="rows">
+            <div *ngFor="let row of rewardRows.controls; let i = index"
+                 [formGroupName]="i"
+                 class="section-row"
+                 [class.section-row-readonly]="row.get('id')?.value">
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Type of Reward</mat-label>
-                  <input matInput formControlName="typeOfReward" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Type of Reward</mat-label>
+                <input matInput formControlName="typeOfReward" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Reward By</mat-label>
-                  <input matInput formControlName="rewardBy" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Reward By</mat-label>
+                <input matInput formControlName="rewardBy" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Date of Reward</mat-label>
-                  <input matInput [matDatepicker]="rewardDate" formControlName="dateOfReward" [readonly]="row.get('id')?.value">
-                  <mat-datepicker-toggle matSuffix [for]="rewardDate" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
-                  <mat-datepicker #rewardDate></mat-datepicker>
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Date of Reward</mat-label>
+                <input matInput [matDatepicker]="rewardDate" formControlName="dateOfReward" [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="rewardDate" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <mat-datepicker #rewardDate></mat-datepicker>
+              </mat-form-field>
 
-                <mat-form-field appearance="outline">
-                  <mat-label>Reason for Reward</mat-label>
-                  <input matInput formControlName="reasonForReward" [readonly]="row.get('id')?.value">
-                </mat-form-field>
+              <mat-form-field appearance="outline">
+                <mat-label>Reason for Reward</mat-label>
+                <input matInput formControlName="reasonForReward" [readonly]="row.get('id')?.value">
+              </mat-form-field>
 
-                <button mat-icon-button color="warn" type="button"
-                        *ngIf="!row.get('id')?.value"
-                        (click)="removeRewardRow(i)" matTooltip="Remove">
-                  <mat-icon>delete</mat-icon>
-                </button>
+              <button mat-icon-button color="warn" type="button"
+                      *ngIf="!row.get('id')?.value"
+                      (click)="removeRewardRow(i)" matTooltip="Remove">
+                <mat-icon>delete</mat-icon>
+              </button>
 
-                <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
-                  <mat-icon>lock</mat-icon>
-                </span>
-              </div>
+              <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
+                <mat-icon>lock</mat-icon>
+              </span>
             </div>
-
-            <button mat-stroked-button type="button" (click)="addRewardRow()" class="add-btn">
-              <mat-icon>add</mat-icon> Add Reward
-            </button>
-          </form>
-
-          <div class="step-actions">
-            <button mat-stroked-button (click)="goToTab(4)">
-              <mat-icon>arrow_back</mat-icon> Back
-            </button>
-            <button mat-raised-button color="primary"
-                    (click)="saveAndFinishReward()"
-                    [disabled]="savingReward">
-              <mat-spinner *ngIf="savingReward" diameter="18" class="btn-spinner"></mat-spinner>
-              {{ savingReward ? 'Saving...' : 'Save & Finish' }}
-              <mat-icon *ngIf="!savingReward">check</mat-icon>
-            </button>
           </div>
-        </div>
-      </mat-tab>
 
-    </mat-tab-group>
+          <button mat-stroked-button type="button" (click)="addRewardRow()" class="add-btn">
+            <mat-icon>add</mat-icon> Add Reward
+          </button>
+        </form>
+
+        <div class="step-actions">
+          <button mat-stroked-button (click)="goToTab(4)">
+            <mat-icon>arrow_back</mat-icon> Back
+          </button>
+          <button mat-raised-button color="primary"
+                  (click)="saveAndFinishReward()"
+                  [disabled]="savingReward()">
+            <mat-spinner *ngIf="savingReward()" diameter="18" class="btn-spinner"></mat-spinner>
+            {{ savingReward() ? 'Saving...' : 'Save & Finish' }}
+            <mat-icon *ngIf="!savingReward()">check</mat-icon>
+          </button>
+        </div>
+      </div>
+
+    </div>
   </div>
 </div>

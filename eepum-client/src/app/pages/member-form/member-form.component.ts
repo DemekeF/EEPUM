@@ -1,12 +1,8 @@
-import { ChangeDetectorRef, Component, NgZone, OnInit } from '@angular/core';
-import { NgFor, NgIf } from '@angular/common';
+import { Component, OnInit, signal, computed, ViewChild, ElementRef } from '@angular/core';
+import { NgFor, NgIf, NgSwitch, NgSwitchCase } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import {
-  FormArray,
-  FormBuilder,
-  FormGroup,
-  ReactiveFormsModule,
-  Validators
+  FormArray, FormBuilder, FormGroup, ReactiveFormsModule, Validators
 } from '@angular/forms';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -14,7 +10,6 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
@@ -22,51 +17,56 @@ import { firstValueFrom, Observable } from 'rxjs';
 
 import { MemberService } from '../../core/services/member.service';
 
-/** Config describing one repeating "section" (Education, Training, etc.) */
 interface SectionConfig {
   key: string;
   formArray: () => FormArray;
   newRow: (data?: any) => FormGroup;
   addRequest: (memberId: number, row: any) => Observable<any>;
-  /** field used to decide whether a row is "filled in enough to save" */
   requiredField: string;
   nextTabIndex: number;
   successMessage: string;
 }
 
+// Keep the upload sane — large base64 photos bloat the DTO/payload.
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 2 MB
+
 @Component({
   selector: 'app-member-form',
   standalone: true,
   imports: [
-    NgFor,
-    NgIf,
-    ReactiveFormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatButtonModule,
-    MatTabsModule,
-    MatSnackBarModule,
-    MatIconModule,
-    MatProgressSpinnerModule,
-    MatTooltipModule
+    NgFor, NgIf, NgSwitch, NgSwitchCase,
+    ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule,
+    MatDatepickerModule, MatButtonModule, MatSnackBarModule, MatIconModule,
+    MatProgressSpinnerModule, MatTooltipModule
   ],
   templateUrl: './member-form.component.html',
   styleUrls: ['./member-form.component.scss']
 })
 export class MemberFormComponent implements OnInit {
 
-  memberId: number | null = null;
-  isLoading = false;
-  selectedTabIndex = 0;
+  // ==================== SIGNALS (replace plain fields to avoid NG0100) ====================
+  // Signals notify Angular's renderer directly, regardless of zone/zoneless
+  // mode or when the mutation happens (inside a promise, setTimeout, HTTP
+  // callback, etc.) — this is the officially correct fix, not a timing hack.
+  memberId = signal<number | null>(null);
+  isLoading = signal(false);
+  selectedTabIndex = signal(0);
 
-  savingPersonalInfo = false;
-  savingEducation = false;
-  savingTraining = false;
-  savingOtherExperience = false;
-  savingLeadership = false;
-  savingReward = false;
+  savingPersonalInfo = signal(false);
+  savingEducation = signal(false);
+  savingTraining = signal(false);
+  savingOtherExperience = signal(false);
+  savingLeadership = signal(false);
+  savingReward = signal(false);
+
+  // Photo upload preview (data URL) — mirrors personalInfoForm.photoUrl
+  photoPreview = signal<string | null>(null);
+
+  @ViewChild('photoInput') photoInputRef!: ElementRef<HTMLInputElement>;
+
+  // Derived state — recomputed automatically whenever memberId changes
+  sectionsUnlocked = computed(() => this.memberId() !== null);
+  formTitle = computed(() => this.memberId() ? 'Edit Member' : 'New Member Registration');
 
   personalInfoForm!: FormGroup;
   educationForm!: FormGroup;
@@ -76,7 +76,6 @@ export class MemberFormComponent implements OnInit {
   rewardForm!: FormGroup;
   approvalForm!: FormGroup;
 
-  /** Populated in ngOnInit / after buildForms(), once the forms exist */
   private sections!: Record<string, SectionConfig>;
 
   constructor(
@@ -84,9 +83,7 @@ export class MemberFormComponent implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private memberService: MemberService,
-    private snackBar: MatSnackBar,
-    private ngZone: NgZone,
-    private cdr: ChangeDetectorRef
+    private snackBar: MatSnackBar
   ) {
     this.buildForms();
     this.buildSectionConfigs();
@@ -103,7 +100,7 @@ export class MemberFormComponent implements OnInit {
       startingDate: [null, Validators.required],
       email: [''],
       mobilePhone: ['', Validators.required],
-      photoUrl: [null]
+      photoUrl: [null]   // matches CreateMemberDto.PhotoUrl (nullable string) — holds a data URL once a photo is browsed
     });
 
     this.educationForm = this.fb.group({ rows: this.fb.array([]) });
@@ -120,7 +117,7 @@ export class MemberFormComponent implements OnInit {
     });
   }
 
-  // ==================== SECTION CONFIG (drives generic add/remove/save) ====================
+  // ==================== SECTION CONFIG ====================
   private buildSectionConfigs(): void {
     this.sections = {
       education: {
@@ -198,24 +195,20 @@ export class MemberFormComponent implements OnInit {
         }),
         addRequest: (memberId, row) => this.memberService.addReward(memberId, row),
         requiredField: 'typeOfReward',
-        nextTabIndex: -1, // -1 = final section, handled specially
+        nextTabIndex: -1,
         successMessage: 'Member registration complete!'
       }
     };
   }
 
-  // ==================== GETTERS (used by the template) ====================
+  // ==================== GETTERS (FormArrays — unaffected by signals) ====================
   get educationRows(): FormArray { return this.sections['education'].formArray(); }
   get trainingRows(): FormArray { return this.sections['training'].formArray(); }
   get otherExperienceRows(): FormArray { return this.sections['otherExperience'].formArray(); }
   get leadershipRows(): FormArray { return this.sections['leadership'].formArray(); }
   get rewardRows(): FormArray { return this.sections['reward'].formArray(); }
 
-  get sectionsUnlocked(): boolean {
-    return this.memberId !== null;
-  }
-
-  // ==================== GENERIC ADD / REMOVE ====================
+  // ==================== ADD / REMOVE ====================
   private addRow(sectionKey: string): void {
     const section = this.sections[sectionKey];
     section.formArray().push(section.newRow());
@@ -240,13 +233,55 @@ export class MemberFormComponent implements OnInit {
   addRewardRow(): void { this.addRow('reward'); }
   removeRewardRow(i: number): void { this.removeRow('reward', i); }
 
+  // ==================== PHOTO UPLOAD (browse from disk) ====================
+  triggerPhotoBrowse(): void {
+    this.photoInputRef?.nativeElement.click();
+  }
+
+  onPhotoSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    if (!file) { return; }
+
+    if (!file.type.startsWith('image/')) {
+      this.notify('Please choose an image file.');
+      input.value = '';
+      return;
+    }
+
+    if (file.size > MAX_PHOTO_BYTES) {
+      this.notify('Photo is too large. Please choose an image under 2MB.');
+      input.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      this.personalInfoForm.patchValue({ photoUrl: dataUrl });
+      this.photoPreview.set(dataUrl);
+    };
+    reader.onerror = () => {
+      this.notify('Failed to read the selected photo.');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  clearPhoto(): void {
+    this.personalInfoForm.patchValue({ photoUrl: null });
+    this.photoPreview.set(null);
+    if (this.photoInputRef?.nativeElement) {
+      this.photoInputRef.nativeElement.value = '';
+    }
+  }
+
   // ==================== INIT ====================
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
 
     if (idParam) {
-      this.memberId = +idParam;
-      this.loadMember(this.memberId);
+      this.memberId.set(+idParam);
+      this.loadMember(+idParam);
     } else {
       this.addEducationRow();
       this.addTrainingRow();
@@ -257,45 +292,42 @@ export class MemberFormComponent implements OnInit {
   }
 
   private loadMember(id: number): void {
-    this.isLoading = true;
+    this.isLoading.set(true);
 
     this.memberService.getById(id).subscribe({
       next: (m) => {
-        this.applyUpdate(() => {
-          this.personalInfoForm.patchValue({
-            memberIdNumber: m.memberIdNumber,
-            fullName: m.fullName,
-            sex: m.sex,
-            gFatherName: m.gFatherName,
-            birthDate: m.birthDate,
-            startingDate: m.startingDate,
-            email: m.email,
-            mobilePhone: m.mobilePhone,
-            photoUrl: m.photoUrl
-          });
-
-          m.education?.forEach((e: any) => this.educationRows.push(this.sections['education'].newRow(e)));
-          m.training?.forEach((t: any) => this.trainingRows.push(this.sections['training'].newRow(t)));
-          m.otherExperience?.forEach((o: any) => this.otherExperienceRows.push(this.sections['otherExperience'].newRow(o)));
-          m.leadershipServices?.forEach((l: any) => this.leadershipRows.push(this.sections['leadership'].newRow(l)));
-          m.rewards?.forEach((r: any) => this.rewardRows.push(this.sections['reward'].newRow(r)));
-
-          if (m.approval) {
-            this.approvalForm.patchValue(m.approval);
-          }
-
-          if (this.educationRows.length === 0) this.addEducationRow();
-          if (this.trainingRows.length === 0) this.addTrainingRow();
-          if (this.otherExperienceRows.length === 0) this.addOtherExperienceRow();
-          if (this.leadershipRows.length === 0) this.addLeadershipRow();
-          if (this.rewardRows.length === 0) this.addRewardRow();
-
-          this.isLoading = false;
+        this.personalInfoForm.patchValue({
+          memberIdNumber: m.memberIdNumber,
+          fullName: m.fullName,
+          sex: m.sex,
+          gFatherName: m.gFatherName,
+          birthDate: m.birthDate,
+          startingDate: m.startingDate,
+          email: m.email,
+          mobilePhone: m.mobilePhone,
+          photoUrl: m.photoUrl
         });
+        this.photoPreview.set(m.photoUrl ?? null);
+
+        m.education?.forEach((e: any) => this.educationRows.push(this.sections['education'].newRow(e)));
+        m.training?.forEach((t: any) => this.trainingRows.push(this.sections['training'].newRow(t)));
+        m.otherExperience?.forEach((o: any) => this.otherExperienceRows.push(this.sections['otherExperience'].newRow(o)));
+        m.leadershipServices?.forEach((l: any) => this.leadershipRows.push(this.sections['leadership'].newRow(l)));
+        m.rewards?.forEach((r: any) => this.rewardRows.push(this.sections['reward'].newRow(r)));
+
+        if (m.approval) this.approvalForm.patchValue(m.approval);
+
+        if (this.educationRows.length === 0) this.addEducationRow();
+        if (this.trainingRows.length === 0) this.addTrainingRow();
+        if (this.otherExperienceRows.length === 0) this.addOtherExperienceRow();
+        if (this.leadershipRows.length === 0) this.addLeadershipRow();
+        if (this.rewardRows.length === 0) this.addRewardRow();
+
+        this.isLoading.set(false);
       },
       error: (err) => {
         console.error('Failed to load member:', err);
-        this.applyUpdate(() => { this.isLoading = false; });
+        this.isLoading.set(false);
         this.notify('Failed to load member');
       }
     });
@@ -307,25 +339,7 @@ export class MemberFormComponent implements OnInit {
   }
 
   private extractErrorMessage(err: any, fallback: string): string {
-    return err?.error?.join?.(', ')
-        || err?.error?.title
-        || err?.message
-        || fallback;
-  }
-
-  /**
-   * Runs `fn` (a state mutation) inside Angular's zone and forces an
-   * immediate change-detection tick afterward. Needed because async
-   * completions (HTTP responses, promise resolutions) aren't always
-   * guaranteed to trigger a render on their own — without this, the
-   * view can appear "stuck" until something unrelated (e.g. opening
-   * DevTools, moving the mouse) happens to trigger the next CD cycle.
-   */
-  private applyUpdate(fn: () => void): void {
-    this.ngZone.run(() => {
-      fn();
-      this.cdr.detectChanges();
-    });
+    return err?.error?.join?.(', ') || err?.error?.title || err?.message || fallback;
   }
 
   // ==================== STEP 1 – PERSONAL INFO ====================
@@ -336,15 +350,13 @@ export class MemberFormComponent implements OnInit {
       return;
     }
 
-    this.savingPersonalInfo = true;
+    this.savingPersonalInfo.set(true);
 
     try {
-      const payload = {
-        ...this.personalInfoForm.value,
-        ...this.approvalForm.value
-      };
+      const payload = { ...this.personalInfoForm.value, ...this.approvalForm.value };
+      const currentId = this.memberId();
 
-      if (!this.memberId) {
+      if (!currentId) {
         const created = await firstValueFrom(this.memberService.create(payload));
         const newId = typeof created === 'number' ? created : created?.id;
 
@@ -352,73 +364,67 @@ export class MemberFormComponent implements OnInit {
           throw new Error('Member was created but no id was returned by the API.');
         }
 
-        this.applyUpdate(() => {
-          this.memberId = newId;
-          this.selectedTabIndex = 1;
-        });
+        this.memberId.set(newId);
+        this.selectedTabIndex.set(1);
         this.notify('Personal info saved. Now add Education.');
       } else {
         await firstValueFrom(
-          this.memberService.update(this.memberId, { ...payload, id: this.memberId })
+          this.memberService.update(currentId, { ...payload, id: currentId })
         );
 
-        this.applyUpdate(() => { this.selectedTabIndex = 1; });
+        this.selectedTabIndex.set(1);
         this.notify('Personal info updated.');
       }
     } catch (err: any) {
       console.error(err);
       this.notify(this.extractErrorMessage(err, 'Failed to save personal info.'));
     } finally {
-      this.applyUpdate(() => { this.savingPersonalInfo = false; });
+      this.savingPersonalInfo.set(false);
     }
   }
 
-  // ==================== GENERIC SAVE-AND-NEXT FOR REPEATING SECTIONS ====================
-  /**
-   * Saves any new (unsaved) rows in the given section, then either advances
-   * to the next tab or — for the final section — finishes registration.
-   */
+  // ==================== GENERIC SAVE-AND-NEXT FOR SECTIONS II–VI ====================
   private async saveSection(sectionKey: string): Promise<void> {
-    if (!this.memberId) {
+    const currentId = this.memberId();
+
+    if (!currentId) {
       this.notify('Save Personal Info first.');
       return;
     }
 
     const section = this.sections[sectionKey];
-    const savingFlag = this.savingFlagFor(sectionKey);
-    this.applyUpdate(() => { this[savingFlag] = true; });
+    const savingSignal = this.savingSignalFor(sectionKey);
+    savingSignal.set(true);
 
     try {
       for (const row of section.formArray().value) {
         if (!row.id && row[section.requiredField]?.trim()) {
-          await firstValueFrom(section.addRequest(this.memberId, row));
+          await firstValueFrom(section.addRequest(currentId, row));
         }
       }
 
       if (section.nextTabIndex === -1) {
-        // Final section (Reward) — finish registration instead of advancing a tab
         this.notify(section.successMessage);
-        this.router.navigate(['/members', this.memberId]);
+        this.router.navigate(['/members', currentId]);
       } else {
-        this.applyUpdate(() => { this.selectedTabIndex = section.nextTabIndex; });
+        this.selectedTabIndex.set(section.nextTabIndex);
         this.notify(section.successMessage);
       }
     } catch (err: any) {
       console.error(err);
       this.notify(this.extractErrorMessage(err, `Failed to save ${section.key}.`));
     } finally {
-      this.applyUpdate(() => { this[savingFlag] = false; });
+      savingSignal.set(false);
     }
   }
 
-  private savingFlagFor(sectionKey: string):
-    'savingEducation' | 'savingTraining' | 'savingOtherExperience' | 'savingLeadership' | 'savingReward' {
-    const map: Record<string, any> = {
-      education: 'savingEducation',
-      training: 'savingTraining',
-      otherExperience: 'savingOtherExperience',
-      leadership: 'savingLeadership',
-      reward: 'savingReward'
+  private savingSignalFor(sectionKey: string) {
+    const map: Record<string, typeof this.savingEducation> = {
+      education: this.savingEducation,
+      training: this.savingTraining,
+      otherExperience: this.savingOtherExperience,
+      leadership: this.savingLeadership,
+      reward: this.savingReward
     };
     return map[sectionKey];
   }
@@ -431,8 +437,8 @@ export class MemberFormComponent implements OnInit {
 
   // ==================== TAB NAVIGATION ====================
   goToTab(index: number): void {
-    if (index === 0 || this.sectionsUnlocked) {
-      this.selectedTabIndex = index;
+    if (index === 0 || this.sectionsUnlocked()) {
+      this.selectedTabIndex.set(index);
     }
   }
 }

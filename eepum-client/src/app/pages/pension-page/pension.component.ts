@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink, ActivatedRoute } from '@angular/router';
@@ -25,6 +25,7 @@ interface PensionRecord {
   monthlyContribution: number;
   totalSaved: number;
   lastPaymentDate: string | null;
+  nextPaymentDate: string;
   pensionStatus: 'Active' | 'Suspended' | 'Closed' | 'Pending';
 }
 
@@ -50,19 +51,24 @@ interface PensionRecord {
   styleUrls: ['./pension.component.scss']
 })
 export class PensionComponent implements OnInit {
-  loading = true;
-  records: PensionRecord[] = [];
-  filtered: PensionRecord[] = [];
 
-  // Filters
-  searchTerm = '';
-  statusFilter = 'all';
+  // ==================== SIGNALS ====================
+  // Plain fields don't trigger a re-render under zoneless change detection —
+  // signals do, regardless of where the mutation happens (HTTP callback here).
+  loading = signal(true);
+  records = signal<PensionRecord[]>([]);
+  filtered = signal<PensionRecord[]>([]);
 
   // Summary
-  totalMembers = 0;
-  totalSaved = 0;
-  activePensions = 0;
-  averageContribution = 0;
+  totalMembers = signal(0);
+  totalSaved = signal(0);
+  activePensions = signal(0);
+  averageContribution = signal(0);
+  dueThisMonth = signal(0);
+
+  // Filters — driven synchronously by user input (ngModel), plain fields are fine here
+  searchTerm = '';
+  statusFilter = 'all';
 
   displayedColumns = [
     'fullName',
@@ -70,6 +76,7 @@ export class PensionComponent implements OnInit {
     'monthlyContribution',
     'totalSaved',
     'lastPaymentDate',
+    'nextPaymentDate',
     'pensionStatus',
     'actions'
   ];
@@ -84,18 +91,18 @@ export class PensionComponent implements OnInit {
   }
 
   load(): void {
-    this.loading = true;
+    this.loading.set(true);
 
     // In a real app you would call a PensionService.
     // For now we build mock pension data from members.
     this.memberService.getAll().subscribe({
       next: (members) => {
-        this.records = members.map((m, index) => this.toPensionRecord(m, index));
+        this.records.set(members.map((m, index) => this.toPensionRecord(m, index)));
         this.applyFilters();
-        this.loading = false;
+        this.loading.set(false);
       },
       error: () => {
-        this.loading = false;
+        this.loading.set(false);
       }
     });
   }
@@ -105,6 +112,10 @@ export class PensionComponent implements OnInit {
     const base = 800 + (index % 7) * 150;
     const months = 12 + (index % 24);
 
+    const lastPaymentDate = index % 5 === 0
+      ? null
+      : new Date(2026, 5, 15 - (index % 10)).toISOString();
+
     return {
       id: m.id,
       memberId: m.id,
@@ -113,13 +124,25 @@ export class PensionComponent implements OnInit {
       status: m.status,
       monthlyContribution: base,
       totalSaved: base * months,
-      lastPaymentDate: index % 5 === 0 ? null : new Date(2026, 5, 15 - (index % 10)).toISOString(),
+      lastPaymentDate,
+      nextPaymentDate: this.computeNextPaymentDate(lastPaymentDate),
       pensionStatus: (['Active', 'Active', 'Active', 'Suspended', 'Pending'] as const)[index % 5]
     };
   }
 
+  // If a member has never paid, the next payment is due now.
+  // Otherwise it's one month after the last payment.
+  private computeNextPaymentDate(lastPaymentDate: string | null): string {
+    const base = lastPaymentDate ? new Date(lastPaymentDate) : new Date();
+    const next = new Date(base);
+    if (lastPaymentDate) {
+      next.setMonth(next.getMonth() + 1);
+    }
+    return next.toISOString();
+  }
+
   applyFilters(): void {
-    let list = [...this.records];
+    let list = [...this.records()];
 
     if (this.statusFilter !== 'all') {
       list = list.filter(r => r.pensionStatus === this.statusFilter);
@@ -133,17 +156,28 @@ export class PensionComponent implements OnInit {
       );
     }
 
-    this.filtered = list;
+    this.filtered.set(list);
     this.buildSummary();
   }
 
   private buildSummary(): void {
-    this.totalMembers = this.filtered.length;
-    this.totalSaved = this.filtered.reduce((sum, r) => sum + r.totalSaved, 0);
-    this.activePensions = this.filtered.filter(r => r.pensionStatus === 'Active').length;
-    this.averageContribution = this.filtered.length
-      ? Math.round(this.filtered.reduce((s, r) => s + r.monthlyContribution, 0) / this.filtered.length)
-      : 0;
+    const list = this.filtered();
+    const now = new Date();
+
+    this.totalMembers.set(list.length);
+    this.totalSaved.set(list.reduce((sum, r) => sum + r.totalSaved, 0));
+    this.activePensions.set(list.filter(r => r.pensionStatus === 'Active').length);
+    this.averageContribution.set(
+      list.length
+        ? Math.round(list.reduce((s, r) => s + r.monthlyContribution, 0) / list.length)
+        : 0
+    );
+    this.dueThisMonth.set(
+      list.filter(r => {
+        const due = new Date(r.nextPaymentDate);
+        return due.getFullYear() === now.getFullYear() && due.getMonth() === now.getMonth();
+      }).length
+    );
   }
 
   clearFilters(): void {

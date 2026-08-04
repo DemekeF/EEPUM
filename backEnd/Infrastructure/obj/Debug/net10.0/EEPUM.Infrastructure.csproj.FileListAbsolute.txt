@@ -36,3 +36,4 @@ D:\EEP\EEPUM\backEnd\Infrastructure\obj\Debug\net10.0\refint\EEPUM.Infrastructur
 D:\EEP\EEPUM\backEnd\Infrastructure\obj\Debug\net10.0\EEPUM.Infrastructure.pdb
 D:\EEP\EEPUM\backEnd\Infrastructure\obj\Debug\net10.0\EEPUM.Infrastructure.genruntimeconfig.cache
 D:\EEP\EEPUM\backEnd\Infrastructure\obj\Debug\net10.0\ref\EEPUM.Infrastructure.dll
+D:\EEP\EEPUM\backEnd\Infrastructure\obj\Debug\net10.0\EEPUM.Infrastructure.sourcelink.json

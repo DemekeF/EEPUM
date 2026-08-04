@@ -1,14 +1,19 @@
 <div class="dialog-header">
-  <div class="header-left">
-    <div class="avatar-lg" *ngIf="member">{{ initials(member.fullName) }}</div>
-    <div>
-      <h2 class="dialog-title">{{ member?.fullName || 'Member Details' }}</h2>
-      <p class="dialog-subtitle" *ngIf="member">{{ member.memberIdNumber }} &middot; {{ member.status }}</p>
-    </div>
-  </div>
-  <button mat-icon-button (click)="close()" aria-label="Close">
+  <button mat-icon-button class="close-btn" (click)="close()" aria-label="Close">
     <mat-icon>close</mat-icon>
   </button>
+
+  <div class="header-center" *ngIf="member">
+    <img *ngIf="member.photoUrl"
+         [src]="member.photoUrl"
+         [alt]="member.fullName"
+         class="avatar-lg-photo">
+
+    <div *ngIf="!member.photoUrl" class="avatar-lg">{{ initials(member.fullName) }}</div>
+
+    <h2 class="dialog-title">{{ member.fullName }}</h2>
+    <p class="dialog-subtitle">{{ member.memberIdNumber }} &middot; {{ member.status }}</p>
+  </div>
 </div>
 
 <div class="loading-block" *ngIf="loading">
@@ -17,70 +22,74 @@
 </div>
 
 <div mat-dialog-content class="dialog-content" *ngIf="!loading && member">
-  <mat-tab-group animationDuration="150ms">
 
-    <!-- Personal Info -->
-    <mat-tab label="Personal Info">
-      <div class="detail-grid">
-        <div class="detail-item"><span class="label">Member ID</span><span class="value">{{ member.memberIdNumber }}</span></div>
-        <div class="detail-item"><span class="label">Sex</span><span class="value">{{ member.sex }}</span></div>
-        <div class="detail-item"><span class="label">G'Father's Name</span><span class="value">{{ member.gFatherName || '—' }}</span></div>
-        <div class="detail-item"><span class="label">Birth Date</span><span class="value">{{ member.birthDate | date }}</span></div>
-        <div class="detail-item"><span class="label">Starting Date</span><span class="value">{{ member.startingDate | date }}</span></div>
-        <div class="detail-item"><span class="label">Email</span><span class="value">{{ member.email || '—' }}</span></div>
-        <div class="detail-item"><span class="label">Mobile Phone</span><span class="value">{{ member.mobilePhone }}</span></div>
-        <div class="detail-item"><span class="label">Status</span><span class="value">{{ member.status }}</span></div>
-      </div>
-    </mat-tab>
+  <!-- Personal Info -->
+  <section class="detail-section">
+    <h3 class="section-title">Personal Info</h3>
+    <div class="detail-grid">
+      <div class="detail-item"><span class="label">Member ID</span><span class="value">{{ member.memberIdNumber }}</span></div>
+      <div class="detail-item"><span class="label">Sex</span><span class="value">{{ member.sex }}</span></div>
+      <div class="detail-item"><span class="label">G'Father's Name</span><span class="value">{{ member.gFatherName || '—' }}</span></div>
+      <div class="detail-item"><span class="label">Birth Date</span><span class="value">{{ member.birthDate | date }}</span></div>
+      <div class="detail-item"><span class="label">Starting Date</span><span class="value">{{ member.startingDate | date }}</span></div>
+      <div class="detail-item"><span class="label">Email</span><span class="value">{{ member.email || '—' }}</span></div>
+      <div class="detail-item"><span class="label">Mobile Phone</span><span class="value">{{ member.mobilePhone }}</span></div>
+      <div class="detail-item"><span class="label">Status</span><span class="value">{{ member.status }}</span></div>
+    </div>
+  </section>
 
-    <!-- Education -->
-    <mat-tab label="I. Education">
-      <div class="empty-tab" *ngIf="!member.education?.length">No education records.</div>
-      <div class="row-card" *ngFor="let e of member.education">
-        <strong>{{ e.educationType }}</strong> — {{ e.achievement }}
-        <div class="row-sub">{{ e.schoolCollegeUniversity }} &middot; {{ e.date | date }}</div>
-        <div class="row-sub" *ngIf="e.remark">{{ e.remark }}</div>
-      </div>
-    </mat-tab>
+  <!-- Education -->
+  <section class="detail-section">
+    <h3 class="section-title">I. Education</h3>
+    <div class="empty-tab" *ngIf="!member.education?.length">No education records.</div>
+    <div class="row-card" *ngFor="let e of member.education">
+      <strong>{{ e.educationType }}</strong> — {{ e.achievement }}
+      <div class="row-sub">{{ e.schoolCollegeUniversity }} &middot; {{ e.date | date }}</div>
+      <div class="row-sub" *ngIf="e.remark">{{ e.remark }}</div>
+    </div>
+  </section>
 
-    <!-- Training -->
-    <mat-tab label="II. Training">
-      <div class="empty-tab" *ngIf="!member.training?.length">No training records.</div>
-      <div class="row-card" *ngFor="let t of member.training">
-        <strong>{{ t.typeOfTraining }}</strong>
-        <div class="row-sub">{{ t.nameOfInstitution }} &middot; {{ t.beginningDate | date }} – {{ t.endingDate | date }}</div>
-      </div>
-    </mat-tab>
+  <!-- Training -->
+  <section class="detail-section">
+    <h3 class="section-title">II. Training</h3>
+    <div class="empty-tab" *ngIf="!member.training?.length">No training records.</div>
+    <div class="row-card" *ngFor="let t of member.training">
+      <strong>{{ t.typeOfTraining }}</strong>
+      <div class="row-sub">{{ t.nameOfInstitution }} &middot; {{ t.beginningDate | date }} – {{ t.endingDate | date }}</div>
+    </div>
+  </section>
 
-    <!-- Other Experience -->
-    <mat-tab label="III. Experience">
-      <div class="empty-tab" *ngIf="!member.otherExperience?.length">No experience records.</div>
-      <div class="row-card" *ngFor="let o of member.otherExperience">
-        <strong>{{ o.jobTitle }}</strong>
-        <div class="row-sub">{{ o.companyRegionCityWorda }} &middot; {{ o.beginningDate | date }} – {{ o.endingDate ? (o.endingDate | date) : 'Present' }}</div>
-      </div>
-    </mat-tab>
+  <!-- Other Experience -->
+  <section class="detail-section">
+    <h3 class="section-title">III. Experience</h3>
+    <div class="empty-tab" *ngIf="!member.otherExperience?.length">No experience records.</div>
+    <div class="row-card" *ngFor="let o of member.otherExperience">
+      <strong>{{ o.jobTitle }}</strong>
+      <div class="row-sub">{{ o.companyRegionCityWorda }} &middot; {{ o.beginningDate | date }} – {{ o.endingDate ? (o.endingDate | date) : 'Present' }}</div>
+    </div>
+  </section>
 
-    <!-- Leadership -->
-    <mat-tab label="IV. Leadership">
-      <div class="empty-tab" *ngIf="!member.leadershipServices?.length">No leadership records.</div>
-      <div class="row-card" *ngFor="let l of member.leadershipServices">
-        <strong>{{ l.typeOfExperience }}</strong>
-        <div class="row-sub">{{ l.companyRegionCityWorda }} &middot; {{ l.beginningDate | date }} – {{ l.endingDate ? (l.endingDate | date) : 'Present' }}</div>
-      </div>
-    </mat-tab>
+  <!-- Leadership -->
+  <section class="detail-section">
+    <h3 class="section-title">IV. Leadership</h3>
+    <div class="empty-tab" *ngIf="!member.leadershipServices?.length">No leadership records.</div>
+    <div class="row-card" *ngFor="let l of member.leadershipServices">
+      <strong>{{ l.typeOfExperience }}</strong>
+      <div class="row-sub">{{ l.companyRegionCityWorda }} &middot; {{ l.beginningDate | date }} – {{ l.endingDate ? (l.endingDate | date) : 'Present' }}</div>
+    </div>
+  </section>
 
-    <!-- Rewards -->
-    <mat-tab label="V. Reward">
-      <div class="empty-tab" *ngIf="!member.rewards?.length">No reward records.</div>
-      <div class="row-card" *ngFor="let r of member.rewards">
-        <strong>{{ r.typeOfReward }}</strong> — {{ r.rewardBy }}
-        <div class="row-sub">{{ r.dateOfReward | date }}</div>
-        <div class="row-sub" *ngIf="r.reasonForReward">{{ r.reasonForReward }}</div>
-      </div>
-    </mat-tab>
+  <!-- Rewards -->
+  <section class="detail-section detail-section-last">
+    <h3 class="section-title">V. Reward</h3>
+    <div class="empty-tab" *ngIf="!member.rewards?.length">No reward records.</div>
+    <div class="row-card" *ngFor="let r of member.rewards">
+      <strong>{{ r.typeOfReward }}</strong> — {{ r.rewardBy }}
+      <div class="row-sub">{{ r.dateOfReward | date }}</div>
+      <div class="row-sub" *ngIf="r.reasonForReward">{{ r.reasonForReward }}</div>
+    </div>
+  </section>
 
-  </mat-tab-group>
 </div>
 
 <div mat-dialog-actions class="dialog-actions" *ngIf="!loading && member">

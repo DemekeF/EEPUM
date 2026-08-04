@@ -3,7 +3,6 @@ import { CommonModule } from '@angular/common';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Router } from '@angular/router';
 import { Member } from '../../core/models/member.model';
@@ -14,7 +13,7 @@ import { MemberService } from '../../core/services/member.service';
   standalone: true,
   imports: [
     CommonModule, MatDialogModule, MatButtonModule, MatIconModule,
-    MatTabsModule, MatProgressSpinnerModule
+    MatProgressSpinnerModule
   ],
   templateUrl: './member-detail-dialog.component.html',
   styleUrls: ['./member-detail-dialog.component.scss']

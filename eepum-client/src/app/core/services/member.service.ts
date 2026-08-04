@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, timeout } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { Member, MemberSummary } from '../../core/models/member.model';
@@ -11,68 +11,47 @@ import { Member, MemberSummary } from '../../core/models/member.model';
 export class MemberService {
 
   private readonly baseUrl = `${environment.apiBaseUrl}/Members`;
+  private readonly REQUEST_TIMEOUT_MS = 15000; // fail loudly after 15s instead of hanging forever
 
   constructor(private http: HttpClient) {}
 
-  // ==================== MEMBER ====================
-
-  /** GET /api/Members */
   getAll(): Observable<MemberSummary[]> {
-    return this.http.get<MemberSummary[]>(this.baseUrl);
+    return this.http.get<MemberSummary[]>(this.baseUrl).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  /** GET /api/Members/{id} */
   getById(id: number): Observable<Member> {
-    return this.http.get<Member>(`${this.baseUrl}/${id}`);
+    return this.http.get<Member>(`${this.baseUrl}/${id}`).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  /** POST /api/Members */
   create(member: Partial<Member>): Observable<any> {
-    return this.http.post<any>(this.baseUrl, member);
+    return this.http.post<any>(this.baseUrl, member).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  /** PUT /api/Members/{id} */
   update(id: number, member: Partial<Member>): Observable<void> {
-    return this.http.put<void>(`${this.baseUrl}/${id}`, { ...member, id });
+    return this.http.put<void>(`${this.baseUrl}/${id}`, { ...member, id }).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  /** DELETE /api/Members/{id} */
   delete(id: number): Observable<void> {
-    return this.http.delete<void>(`${this.baseUrl}/${id}`);
+    return this.http.delete<void>(`${this.baseUrl}/${id}`).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  // ==================== EDUCATION ====================
-
-  /** POST /api/Members/{memberId}/educations */
   addEducation(memberId: number, data: any): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${memberId}/educations`, data);
+    return this.http.post<void>(`${this.baseUrl}/${memberId}/educations`, data).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  // ==================== TRAINING ====================
-
-  /** POST /api/Members/{memberId}/trainings */
   addTraining(memberId: number, data: any): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${memberId}/trainings`, data);
+    return this.http.post<void>(`${this.baseUrl}/${memberId}/trainings`, data).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  // ==================== OTHER EXPERIENCE ====================
-
-  /** POST /api/Members/{memberId}/other-experiences */
   addOtherExperience(memberId: number, data: any): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${memberId}/other-experiences`, data);
+    return this.http.post<void>(`${this.baseUrl}/${memberId}/other-experiences`, data).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  // ==================== LEADERSHIP SERVICE ====================
-
-  /** POST /api/Members/{memberId}/leadership-services */
   addLeadershipService(memberId: number, data: any): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${memberId}/leadership-services`, data);
+    return this.http.post<void>(`${this.baseUrl}/${memberId}/leadership-services`, data).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 
-  // ==================== REWARD ====================
-
-  /** POST /api/Members/{memberId}/rewards */
   addReward(memberId: number, data: any): Observable<void> {
-    return this.http.post<void>(`${this.baseUrl}/${memberId}/rewards`, data);
+    return this.http.post<void>(`${this.baseUrl}/${memberId}/rewards`, data).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
 }

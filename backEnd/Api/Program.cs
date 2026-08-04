@@ -47,7 +47,7 @@ using (var scope = app.Services.CreateScope())
 // Swagger
 app.UseSwagger();
 app.UseSwaggerUI();
-app.UseHttpsRedirection();
+// app.UseHttpsRedirection();
 app.UseCors(FrontEndCors);
 app.UseAuthorization();
 app.MapControllers();

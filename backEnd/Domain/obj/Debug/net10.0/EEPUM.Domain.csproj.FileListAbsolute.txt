@@ -20,3 +20,4 @@ D:\EEP\EEPUM\backEnd\Domain\obj\Debug\net10.0\EEPUM.Domain.dll
 D:\EEP\EEPUM\backEnd\Domain\obj\Debug\net10.0\refint\EEPUM.Domain.dll
 D:\EEP\EEPUM\backEnd\Domain\obj\Debug\net10.0\EEPUM.Domain.pdb
 D:\EEP\EEPUM\backEnd\Domain\obj\Debug\net10.0\ref\EEPUM.Domain.dll
+D:\EEP\EEPUM\backEnd\Domain\obj\Debug\net10.0\EEPUM.Domain.sourcelink.json

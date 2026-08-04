@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("EEPUM.Api")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+f0d445e1341602ddc993a3c0d8f6a0a3b6a90c44")]
 [assembly: System.Reflection.AssemblyProductAttribute("EEPUM.Api")]
 [assembly: System.Reflection.AssemblyTitleAttribute("EEPUM.Api")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

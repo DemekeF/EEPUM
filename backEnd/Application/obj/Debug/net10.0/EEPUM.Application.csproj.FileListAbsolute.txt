@@ -28,3 +28,4 @@ D:\EEP\EEPUM\backEnd\Application\obj\Debug\net10.0\EEPUM.Application.dll
 D:\EEP\EEPUM\backEnd\Application\obj\Debug\net10.0\refint\EEPUM.Application.dll
 D:\EEP\EEPUM\backEnd\Application\obj\Debug\net10.0\EEPUM.Application.pdb
 D:\EEP\EEPUM\backEnd\Application\obj\Debug\net10.0\ref\EEPUM.Application.dll
+D:\EEP\EEPUM\backEnd\Application\obj\Debug\net10.0\EEPUM.Application.sourcelink.json

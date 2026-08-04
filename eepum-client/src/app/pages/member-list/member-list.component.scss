@@ -242,3 +242,15 @@
 ::ng-deep .action-btn-muted .mat-icon {
   color: inherit;
 }
+/* Real uploaded photo — same footprint as .avatar so rows don't jump
+   between the photo and initials-fallback states */
+.avatar-photo {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid #fff;
+  outline: 1.5px solid #e5e7eb;
+  background: #f3f4f6;
+}

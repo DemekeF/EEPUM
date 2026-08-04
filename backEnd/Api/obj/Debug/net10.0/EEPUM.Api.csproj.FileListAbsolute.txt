@@ -393,3 +393,4 @@ D:\EEP\EEPUM\backEnd\Api\obj\Debug\net10.0\ref\EEPUM.Api.dll
 D:\EEP\EEPUM\backEnd\Api\bin\Debug\net10.0\FluentValidation.DependencyInjectionExtensions.dll
 D:\EEP\EEPUM\backEnd\Api\bin\Debug\net10.0\MediatR.dll
 D:\EEP\EEPUM\backEnd\Api\bin\Debug\net10.0\MediatR.Contracts.dll
+D:\EEP\EEPUM\backEnd\Api\obj\Debug\net10.0\EEPUM.Api.sourcelink.json

@@ -47,7 +47,11 @@ public class GetMembersQueryHandler
 
             MobilePhone=x.MobilePhone,
 
-            Email=x.Email
+            Email=x.Email,
+ 
+            PhotoUrl=x.PhotoUrl,
+ 
+            Status=x.Status
 
         }).ToList();
 
