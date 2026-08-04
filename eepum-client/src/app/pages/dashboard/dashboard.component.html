@@ -1,0 +1,78 @@
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div>
+      <h1>Dashboard</h1>
+      <p class="subtitle">Member & Pension Management Overview</p>
+    </div>
+    <button mat-raised-button color="primary" routerLink="/members/new">
+      <mat-icon>person_add</mat-icon>
+      New Member
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="isLoading" class="loading">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Loading dashboard...</p>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!isLoading">
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <mat-card *ngFor="let stat of stats" class="stat-card" [style.border-top-color]="stat.color">
+        <div class="stat-content">
+          <div class="stat-info">
+            <span class="stat-title">{{ stat.title }}</span>
+            <span class="stat-value">{{ stat.value | number }}</span>
+          </div>
+          <div class="stat-icon" [style.background]="stat.color + '15'" [style.color]="stat.color">
+            <mat-icon>{{ stat.icon }}</mat-icon>
+          </div>
+        </div>
+        <a *ngIf="stat.link" [routerLink]="stat.link" class="stat-link">View all →</a>
+      </mat-card>
+    </div>
+
+    <!-- Recent Members -->
+    <mat-card class="recent-card">
+      <div class="card-header">
+        <h3>Recent Members</h3>
+        <a routerLink="/members" class="view-all">View All</a>
+      </div>
+
+      <div *ngIf="recentMembers.length === 0" class="empty">
+        No members found.
+      </div>
+
+      <table *ngIf="recentMembers.length > 0" class="recent-table">
+        <thead>
+          <tr>
+            <th>ID Number</th>
+            <th>Full Name</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of recentMembers">
+            <td>{{ m.memberIdNumber }}</td>
+            <td>{{ m.fullName }}</td>
+            <td>
+              <span class="status-badge" [class.active]="m.status === 1 || m.status === 'Active'">
+                {{ m.status === 1 || m.status === 'Active' ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <a [routerLink]="['/members', m.id]" class="link">View</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </mat-card>
+
+  </div>
+</div>

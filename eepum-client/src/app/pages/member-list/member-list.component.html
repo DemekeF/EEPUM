@@ -1,0 +1,99 @@
+<div class="list-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Members</h2>
+      <p class="page-subtitle">{{ filteredMembers.length }} of {{ members.length }} members</p>
+    </div>
+
+    <button mat-raised-button color="accent" routerLink="/members/new">
+      <mat-icon>person_add</mat-icon>
+      Register New Member
+    </button>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar-row">
+    <mat-form-field appearance="outline" class="search-field">
+      <mat-icon matPrefix class="search-icon">search</mat-icon>
+      <mat-label>Search by name or member ID</mat-label>
+      <input matInput [(ngModel)]="term" (keyup.enter)="load()">
+      <button *ngIf="term" matSuffix mat-icon-button aria-label="Clear" (click)="clearSearch()">
+        <mat-icon>close</mat-icon>
+      </button>
+    </mat-form-field>
+
+    <button mat-stroked-button color="primary" (click)="load()">
+      <mat-icon>refresh</mat-icon>
+      Refresh
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-row" *ngIf="loading">
+    <mat-spinner diameter="36"></mat-spinner>
+    <span>Loading members&hellip;</span>
+  </div>
+
+  <!-- Empty state -->
+  <div class="empty-state" *ngIf="!loading && filteredMembers.length === 0">
+    <mat-icon>group_off</mat-icon>
+    <p>No members found{{ term ? ' for "' + term + '"' : '' }}.</p>
+  </div>
+
+  <!-- Table -->
+  <table mat-table [dataSource]="filteredMembers" class="mat-elevation-z1 data-table" *ngIf="!loading && filteredMembers.length > 0">
+
+    <!-- Full Name (with avatar) -->
+    <ng-container matColumnDef="fullName">
+      <th mat-header-cell *matHeaderCellDef>Member</th>
+      <td mat-cell *matCellDef="let member">
+        <div class="member-cell" (click)="openDetail(member.id)">
+          <div class="avatar">{{ initials(member.fullName) }}</div>
+          <span class="member-name">{{ member.fullName }}</span>
+        </div>
+      </td>
+    </ng-container>
+
+    <!-- Member ID -->
+    <ng-container matColumnDef="memberIdNumber">
+      <th mat-header-cell *matHeaderCellDef>Member ID</th>
+      <td mat-cell *matCellDef="let member">
+        <span class="mono-text">{{ member.memberIdNumber }}</span>
+      </td>
+    </ng-container>
+
+    <!-- Phone -->
+    <ng-container matColumnDef="mobilePhone">
+      <th mat-header-cell *matHeaderCellDef>Mobile Phone</th>
+      <td mat-cell *matCellDef="let member">{{ member.mobilePhone }}</td>
+    </ng-container>
+
+    <!-- Status -->
+    <ng-container matColumnDef="status">
+      <th mat-header-cell *matHeaderCellDef>Status</th>
+      <td mat-cell *matCellDef="let member">
+        <span class="status-chip" [ngClass]="statusClass(member.status)">{{ member.status }}</span>
+      </td>
+    </ng-container>
+
+    <!-- Actions -->
+ <!-- Actions -->
+<ng-container matColumnDef="actions">
+  <th mat-header-cell *matHeaderCellDef class="actions-col">Actions</th>
+  <td mat-cell *matCellDef="let member" class="actions-col">
+    <button mat-icon-button color="primary" matTooltip="View details" (click)="openDetail(member.id)">
+      <mat-icon>visibility</mat-icon>
+    </button>
+    <button mat-icon-button class="action-btn-muted" matTooltip="Open full profile" (click)="openProfile(member.id)">
+      <mat-icon>open_in_new</mat-icon>
+    </button>
+  </td>
+</ng-container>
+
+    <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="data-row"></tr>
+  </table>
+
+</div>

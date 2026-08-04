@@ -1,0 +1,108 @@
+.dialog-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px 12px 24px;
+  border-bottom: 1px solid #eef1f6;
+}
+
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.avatar-lg {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #0b3d91;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.dialog-title {
+  margin: 0;
+  font-size: 18px;
+  color: #16325c;
+}
+
+.dialog-subtitle {
+  margin: 2px 0 0 0;
+  font-size: 12.5px;
+  color: #7a869a;
+}
+
+.loading-block {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 60px 24px;
+  color: #7a869a;
+}
+
+.dialog-content {
+  padding: 4px 24px 0 24px;
+  max-height: 55vh;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 24px;
+  padding: 18px 4px;
+}
+
+.detail-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detail-item .label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #9aa4b2;
+  font-weight: 600;
+}
+
+.detail-item .value {
+  font-size: 14px;
+  color: #24303f;
+}
+
+.row-card {
+  padding: 12px 14px;
+  margin: 10px 0;
+  background: #f8faff;
+  border: 1px solid #eef1f6;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+.row-sub {
+  color: #6b7280;
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.empty-tab {
+  padding: 30px 0;
+  text-align: center;
+  color: #9aa4b2;
+  font-size: 13px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 16px 24px 20px 24px;
+  border-top: 1px solid #eef1f6;
+}

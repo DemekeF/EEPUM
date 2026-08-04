@@ -1,0 +1,190 @@
+<div class="pension-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Pension</h2>
+      <p class="page-subtitle">Member pension contributions and balances</p>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button routerLink="/dashboard">
+        <mat-icon>dashboard</mat-icon>
+        Dashboard
+      </button>
+      <button mat-stroked-button routerLink="/members">
+        <mat-icon>groups</mat-icon>
+        Members
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Search member</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput
+             [(ngModel)]="searchTerm"
+             (ngModelChange)="applyFilters()"
+             placeholder="Name or Member ID">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field small">
+      <mat-label>Pension Status</mat-label>
+      <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilters()">
+        <mat-option value="all">All</mat-option>
+        <mat-option value="Active">Active</mat-option>
+        <mat-option value="Suspended">Suspended</mat-option>
+        <mat-option value="Pending">Pending</mat-option>
+        <mat-option value="Closed">Closed</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-stroked-button (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Clear
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-block" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Loading pension data…</span>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- Summary cards -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="icon-wrap indigo">
+          <mat-icon>people</mat-icon>
+        </div>
+        <div>
+          <div class="label">Members</div>
+          <div class="value">{{ totalMembers }}</div>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="icon-wrap green">
+          <mat-icon>savings</mat-icon>
+        </div>
+        <div>
+          <div class="label">Total Saved</div>
+          <div class="value">{{ formatCurrency(totalSaved) }}</div>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="icon-wrap teal">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <div>
+          <div class="label">Active Pensions</div>
+          <div class="value">{{ activePensions }}</div>
+        </div>
+      </div>
+
+      <div class="summary-card">
+        <div class="icon-wrap amber">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div>
+          <div class="label">Avg. Monthly</div>
+          <div class="value">{{ formatCurrency(averageContribution) }}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Pension Records ({{ filtered.length }})</h3>
+      </div>
+
+      <div class="empty-state" *ngIf="filtered.length === 0">
+        <mat-icon>account_balance_wallet</mat-icon>
+        <p>No pension records match the current filters.</p>
+      </div>
+
+      <table mat-table [dataSource]="filtered" class="pension-table"
+             *ngIf="filtered.length > 0">
+
+        <!-- Member -->
+        <ng-container matColumnDef="fullName">
+          <th mat-header-cell *matHeaderCellDef>Member</th>
+          <td mat-cell *matCellDef="let r">
+            <div class="member-cell">
+              <div class="avatar">{{ initials(r.fullName) }}</div>
+              <span>{{ r.fullName }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Member ID -->
+        <ng-container matColumnDef="memberIdNumber">
+          <th mat-header-cell *matHeaderCellDef>Member ID</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="mono">{{ r.memberIdNumber }}</span>
+          </td>
+        </ng-container>
+
+        <!-- Monthly -->
+        <ng-container matColumnDef="monthlyContribution">
+          <th mat-header-cell *matHeaderCellDef>Monthly</th>
+          <td mat-cell *matCellDef="let r">
+            {{ formatCurrency(r.monthlyContribution) }}
+          </td>
+        </ng-container>
+
+        <!-- Total Saved -->
+        <ng-container matColumnDef="totalSaved">
+          <th mat-header-cell *matHeaderCellDef>Total Saved</th>
+          <td mat-cell *matCellDef="let r" class="amount">
+            {{ formatCurrency(r.totalSaved) }}
+          </td>
+        </ng-container>
+
+        <!-- Last Payment -->
+        <ng-container matColumnDef="lastPaymentDate">
+          <th mat-header-cell *matHeaderCellDef>Last Payment</th>
+          <td mat-cell *matCellDef="let r">
+            {{ r.lastPaymentDate ? (r.lastPaymentDate | date:'mediumDate') : '—' }}
+          </td>
+        </ng-container>
+
+        <!-- Status -->
+        <ng-container matColumnDef="pensionStatus">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let r">
+            <span class="status-chip" [ngClass]="statusClass(r.pensionStatus)">
+              {{ r.pensionStatus }}
+            </span>
+          </td>
+        </ng-container>
+
+        <!-- Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef class="actions-col"></th>
+          <td mat-cell *matCellDef="let r" class="actions-col">
+            <a mat-icon-button
+               [routerLink]="['/members', r.memberId]"
+               matTooltip="View member profile">
+              <mat-icon>visibility</mat-icon>
+            </a>
+            <a mat-icon-button
+               [routerLink]="['/members', r.memberId, 'edit']"
+               matTooltip="Edit member">
+              <mat-icon>edit</mat-icon>
+            </a>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  </ng-container>
+</div>

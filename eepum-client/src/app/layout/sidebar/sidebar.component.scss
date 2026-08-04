@@ -1,0 +1,11 @@
+.sidebar-brand {
+  display: flex; align-items: center; gap: 8px; padding: 18px 20px;
+  font-size: 20px; font-weight: 700; color: #fff;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+mat-nav-list { padding-top: 8px; }
+.active-link { background: rgba(255,255,255,0.16) !important; font-weight: 600; }
+.sidebar-footer { margin-top: auto; padding: 16px 20px; font-size: 11px; color: rgba(255,255,255,0.6); }
+:host { display: flex; flex-direction: column; height: 100%; background: #0b3d91; color: #fff; }
+::ng-deep .mat-mdc-list-item .mdc-list-item__primary-text { color: rgba(255,255,255,0.9) !important; }
+::ng-deep .mat-icon { color: rgba(255,255,255,0.85); }

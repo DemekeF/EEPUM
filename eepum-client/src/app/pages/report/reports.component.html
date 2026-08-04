@@ -1,0 +1,141 @@
+<div class="reports-page">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="page-title">Reports</h2>
+      <p class="page-subtitle">Member statistics and exportable lists</p>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button routerLink="/dashboard">
+        <mat-icon>dashboard</mat-icon>
+        Dashboard
+      </button>
+      <button mat-raised-button color="primary" (click)="exportCsv()" [disabled]="!filtered.length">
+        <mat-icon>download</mat-icon>
+        Export CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="filters-bar">
+    <mat-form-field appearance="outline" class="filter-field">
+      <mat-label>Search</mat-label>
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [(ngModel)]="searchTerm" (ngModelChange)="applyFilters()" placeholder="Name or Member ID">
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field small">
+      <mat-label>Status</mat-label>
+      <mat-select [(ngModel)]="statusFilter" (selectionChange)="applyFilters()">
+        <mat-option value="all">All</mat-option>
+        <mat-option value="Active">Active</mat-option>
+        <mat-option value="Inactive">Inactive</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="filter-field small">
+      <mat-label>Sex</mat-label>
+      <mat-select [(ngModel)]="sexFilter" (selectionChange)="applyFilters()">
+        <mat-option value="all">All</mat-option>
+        <mat-option value="Male">Male</mat-option>
+        <mat-option value="Female">Female</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-stroked-button (click)="clearFilters()">
+      <mat-icon>filter_alt_off</mat-icon>
+      Clear
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading-block" *ngIf="loading">
+    <mat-spinner diameter="40"></mat-spinner>
+    <span>Loading report data…</span>
+  </div>
+
+  <ng-container *ngIf="!loading">
+
+    <!-- Summary cards -->
+    <div class="summary-grid">
+      <div class="summary-card">
+        <div class="label">Total</div>
+        <div class="value">{{ summary.total }}</div>
+      </div>
+      <div class="summary-card green">
+        <div class="label">Active</div>
+        <div class="value">{{ summary.active }}</div>
+      </div>
+      <div class="summary-card amber">
+        <div class="label">Inactive</div>
+        <div class="value">{{ summary.inactive }}</div>
+      </div>
+      <div class="summary-card purple">
+        <div class="label">Male</div>
+        <div class="value">{{ summary.male }}</div>
+      </div>
+      <div class="summary-card pink">
+        <div class="label">Female</div>
+        <div class="value">{{ summary.female }}</div>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="panel">
+      <div class="panel-header">
+        <h3>Member List ({{ filtered.length }})</h3>
+      </div>
+
+      <div class="empty-state" *ngIf="filtered.length === 0">
+        <mat-icon>inbox</mat-icon>
+        <p>No members match the current filters.</p>
+      </div>
+
+      <table mat-table [dataSource]="filtered" class="report-table"
+             *ngIf="filtered.length > 0">
+
+        <ng-container matColumnDef="fullName">
+          <th mat-header-cell *matHeaderCellDef>Member</th>
+          <td mat-cell *matCellDef="let m">
+            <div class="member-cell">
+              <div class="avatar">{{ initials(m.fullName) }}</div>
+              <span>{{ m.fullName }}</span>
+            </div>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="memberIdNumber">
+          <th mat-header-cell *matHeaderCellDef>Member ID</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="mono">{{ m.memberIdNumber }}</span>
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="sex">
+          <th mat-header-cell *matHeaderCellDef>Sex</th>
+          <td mat-cell *matCellDef="let m">{{ m['sex'] || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="mobilePhone">
+          <th mat-header-cell *matHeaderCellDef>Mobile</th>
+          <td mat-cell *matCellDef="let m">{{ m.mobilePhone || '—' }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Status</th>
+          <td mat-cell *matCellDef="let m">
+            <span class="status-chip" [ngClass]="statusClass(m.status)">
+              {{ m.status }}
+            </span>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+      </table>
+    </div>
+  </ng-container>
+</div>
