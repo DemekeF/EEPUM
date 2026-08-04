@@ -1,16 +1,13 @@
 using EEPUM.Application.Interfaces;
+using EEPUM.Infrastructure.Configurations;
+using EEPUM.Infrastructure.Persistence;
 using EEPUM.Infrastructure.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
-
 namespace EEPUM.Infrastructure;
-
-
 public static class DependencyInjection
 {
-
     public static IServiceCollection AddInfrastructure(
         this IServiceCollection services,
         IConfiguration configuration)
@@ -39,6 +36,7 @@ public static class DependencyInjection
         services.AddScoped(
             typeof(IGenericRepository<>),
             typeof(GenericRepository<>));
+       services.AddAuthServices(configuration);
 
 
 

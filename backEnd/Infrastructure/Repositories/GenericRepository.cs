@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
-using Microsoft.EntityFrameworkCore;
 using EEPUM.Application.Interfaces;
+using EEPUM.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
 
 namespace EEPUM.Infrastructure.Repositories;
 
@@ -44,13 +45,14 @@ public class GenericRepository<T> : IGenericRepository<T> where T : class
     {
         _dbSet.Update(entity);
     }
-    public IQueryable<T> GetQueryable()
-{
-    return _dbSet.AsQueryable();
-}
 
     public void Remove(T entity)
     {
         _dbSet.Remove(entity);
+    }
+
+    public IQueryable<T> GetQueryable()
+    {
+        return _dbSet.AsQueryable();
     }
 }

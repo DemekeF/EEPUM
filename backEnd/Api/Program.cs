@@ -1,54 +1,71 @@
 using System.Text.Json.Serialization;
 using EEPUM.Application;
 using EEPUM.Infrastructure;
+using EEPUM.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
-// Controllers + Enum support
+
+// ==================== Controllers ====================
 builder.Services
     .AddControllers()
     .AddJsonOptions(options =>
     {
         options.JsonSerializerOptions.Converters.Add(
-            new JsonStringEnumConverter()
-        );
+            new JsonStringEnumConverter());
     });
-// Swagger
+
+// ==================== Swagger ====================
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-// Application Layer
+
+// ==================== Application Layer ====================
 builder.Services.AddApplication();
 
-// Infrastructure Layer
-builder.Services.AddInfrastructure(
-    builder.Configuration
-);
-// CORS
+// ==================== Infrastructure Layer ====================
+// (includes Database, UnitOfWork, Identity, JWT)
+builder.Services.AddInfrastructure(builder.Configuration);
+
+// ==================== CORS ====================
 const string FrontEndCors = "FrontEndCors";
+
 builder.Services.AddCors(options =>
 {
-    options.AddPolicy(
-        FrontEndCors,
-        policy =>
-        {
-            policy.WithOrigins("http://localhost:4200","http://localhost:5173")
-                .AllowAnyHeader()
-                .AllowAnyMethod();
-        });
+    options.AddPolicy(FrontEndCors, policy =>
+    {
+        policy.WithOrigins(
+                "http://localhost:4200",
+                "http://localhost:5173")
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
 });
+
 var app = builder.Build();
-// Apply EF Core migrations automatically
+
+// ==================== Auto Migrate Database ====================
 using (var scope = app.Services.CreateScope())
 {
-    var dbContext =
-        scope.ServiceProvider
-             .GetRequiredService<EepumDbContext>();
-             dbContext.Database.Migrate();
+    var dbContext = scope.ServiceProvider
+                         .GetRequiredService<EepumDbContext>();
+    dbContext.Database.Migrate();
+    await DbSeeder.SeedAsync(app.Services);
 }
-// Swagger
-app.UseSwagger();
-app.UseSwaggerUI();
+
+// ==================== Middleware Pipeline ====================
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
 // app.UseHttpsRedirection();
+
 app.UseCors(FrontEndCors);
+
+app.UseAuthentication();   // ← MUST be before UseAuthorization
 app.UseAuthorization();
+
 app.MapControllers();
+
 app.Run();

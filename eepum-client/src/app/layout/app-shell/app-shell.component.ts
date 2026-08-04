@@ -7,10 +7,20 @@ import { SidebarComponent } from '../sidebar/sidebar.component';
 @Component({
   selector: 'app-shell',
   standalone: true,
-  imports: [RouterOutlet, MatSidenavModule, MatToolbarModule, SidebarComponent],
+  imports: [
+    RouterOutlet,
+    MatSidenavModule,
+    MatToolbarModule,
+    SidebarComponent
+  ],
   template: `
     <mat-sidenav-container class="shell-container">
-      <mat-sidenav mode="side" opened class="shell-sidenav" [fixedInViewport]="true" fixedTopGap="0">
+      <mat-sidenav
+        mode="side"
+        opened
+        class="shell-sidenav"
+        [fixedInViewport]="true"
+        fixedTopGap="0">
         <app-sidebar></app-sidebar>
       </mat-sidenav>
 
