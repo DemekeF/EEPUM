@@ -1,0 +1,134 @@
+.detail-page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 8px 4px 32px;
+}
+
+.loading,
+.error-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 60px 0;
+  gap: 16px;
+  color: #666;
+}
+
+.detail-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: #1a237e;
+  }
+
+  .subtitle {
+    margin: 2px 0 0;
+    color: #666;
+    font-size: 0.9rem;
+  }
+}
+
+.info-card {
+  margin-bottom: 20px;
+  border-radius: 10px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+}
+
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .label {
+    font-size: 0.75rem;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+  }
+
+  .value {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: #222;
+  }
+}
+
+.detail-tabs {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 1px 6px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.tab-body {
+  padding: 16px;
+}
+
+.record-card {
+  background: #fafafa;
+  border: 1px solid #9a3d3d;
+  border-radius: 8px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+
+  .record-title {
+    font-weight: 600;
+    color: #1a237e;
+    margin-bottom: 8px;
+  }
+
+  .record-row {
+    font-size: 0.9rem;
+    color: #444;
+    margin-bottom: 4px;
+  }
+}
+
+.empty {
+  text-align: center;
+  color: #999;
+  padding: 32px 0;
+}
+.member-avatar img {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #e8eaf6;
+}
+.record-card {
+  position: relative;
+  transition: all 0.25s ease;
+  border-left: 4px solid #3f51b5;
+}
+
+.record-card:hover {
+  transform: translateY(-2px);
+  background: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+.record-row strong {
+  color: #222;
+  margin-right: 6px;
+}

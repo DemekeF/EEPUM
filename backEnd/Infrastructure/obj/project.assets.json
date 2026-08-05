@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "targets": {
     "net10.0": {
       "Azure.Core/1.47.1": {
@@ -4633,35 +4633,44 @@
     ]
   },
   "packageFolders": {
-    "C:\\Users\\ep710143\\.nuget\\packages\\": {}
+    "C:\\Users\\ep710143\\.nuget\\packages\\": {},
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "D:\\EEP\\EEPUM\\backEnd\\Infrastructure\\EEPUM.Infrastructure.csproj",
+      "projectUniqueName": "C:\\Users\\ep710143\\Desktop\\EEP\\EEPUM\\backEnd\\Infrastructure\\EEPUM.Infrastructure.csproj",
       "projectName": "EEPUM.Infrastructure",
-      "projectPath": "D:\\EEP\\EEPUM\\backEnd\\Infrastructure\\EEPUM.Infrastructure.csproj",
+      "projectPath": "C:\\Users\\ep710143\\Desktop\\EEP\\EEPUM\\backEnd\\Infrastructure\\EEPUM.Infrastructure.csproj",
       "packagesPath": "C:\\Users\\ep710143\\.nuget\\packages\\",
-      "outputPath": "D:\\EEP\\EEPUM\\backEnd\\Infrastructure\\obj\\",
+      "outputPath": "C:\\Users\\ep710143\\Desktop\\EEP\\EEPUM\\backEnd\\Infrastructure\\obj\\",
       "projectStyle": "PackageReference",
+      "fallbackFolders": [
+        "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
+      ],
       "configFilePaths": [
-        "C:\\Users\\ep710143\\AppData\\Roaming\\NuGet\\NuGet.Config"
+        "C:\\Users\\ep710143\\AppData\\Roaming\\NuGet\\NuGet.Config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.FallbackLocation.config",
+        "C:\\Program Files (x86)\\NuGet\\Config\\Microsoft.VisualStudio.Offline.config"
       ],
       "originalTargetFrameworks": [
         "net10.0"
       ],
       "sources": {
+        "C:\\Program Files (x86)\\Microsoft SDKs\\NuGetPackages\\": {},
+        "C:\\Program Files\\dotnet\\library-packs": {},
         "https://api.nuget.org/v3/index.json": {}
       },
       "frameworks": {
         "net10.0": {
+          "framework": "net10.0",
           "targetAlias": "net10.0",
           "projectReferences": {
-            "D:\\EEP\\EEPUM\\backEnd\\Application\\EEPUM.Application.csproj": {
-              "projectPath": "D:\\EEP\\EEPUM\\backEnd\\Application\\EEPUM.Application.csproj"
+            "C:\\Users\\ep710143\\Desktop\\EEP\\EEPUM\\backEnd\\Application\\EEPUM.Application.csproj": {
+              "projectPath": "C:\\Users\\ep710143\\Desktop\\EEP\\EEPUM\\backEnd\\Application\\EEPUM.Application.csproj"
             },
-            "D:\\EEP\\EEPUM\\backEnd\\Domain\\EEPUM.Domain.csproj": {
-              "projectPath": "D:\\EEP\\EEPUM\\backEnd\\Domain\\EEPUM.Domain.csproj"
+            "C:\\Users\\ep710143\\Desktop\\EEP\\EEPUM\\backEnd\\Domain\\EEPUM.Domain.csproj": {
+              "projectPath": "C:\\Users\\ep710143\\Desktop\\EEP\\EEPUM\\backEnd\\Domain\\EEPUM.Domain.csproj"
             }
           }
         }
@@ -4676,10 +4685,11 @@
         "auditLevel": "low",
         "auditMode": "all"
       },
-      "SdkAnalysisLevel": "10.0.200"
+      "SdkAnalysisLevel": "10.0.300"
     },
     "frameworks": {
       "net10.0": {
+        "framework": "net10.0",
         "targetAlias": "net10.0",
         "dependencies": {
           "Microsoft.AspNetCore.Authentication.JwtBearer": {
@@ -4725,7 +4735,7 @@
             "privateAssets": "all"
           }
         },
-        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.201/PortableRuntimeIdentifierGraph.json",
+        "runtimeIdentifierGraphPath": "C:\\Program Files\\dotnet\\sdk\\10.0.302/PortableRuntimeIdentifierGraph.json",
         "packagesToPrune": {
           "Microsoft.CSharp": "(,4.7.32767]",
           "Microsoft.VisualBasic": "(,10.4.32767]",

@@ -6,10 +6,11 @@ export const authGuard: CanActivateFn = () => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
+  console.log('Guard check — token:', authService.token, 'isLoggedIn:', authService.isLoggedIn);
+
   if (authService.isLoggedIn) {
     return true;
   }
 
-  // Only redirect if really not logged in
   return router.createUrlTree(['/login']);
 };

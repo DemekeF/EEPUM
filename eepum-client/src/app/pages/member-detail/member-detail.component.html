@@ -1,0 +1,259 @@
+<div class="detail-page">
+  <div *ngIf="isLoading" class="loading">
+    <mat-spinner diameter="48"></mat-spinner>
+    <p>Loading member...</p>
+  </div>
+
+  <div *ngIf="error && !isLoading" class="error-box">
+    <p>{{ error }}</p>
+    <button mat-stroked-button (click)="goBack()">Back to Members</button>
+  </div>
+
+  <div *ngIf="member && !isLoading">
+    <!-- Header -->
+    <div class="detail-header">
+      <div class="header-left">
+        <button mat-icon-button (click)="goBack()" class="back-button">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <!-- PHOTO/AVATAR SECTION -->
+        <div class="member-avatar">
+          <!-- Show image if URL is valid and photo hasn't failed -->
+          <img
+            *ngIf="member.photoUrl && isValidUrl(member.photoUrl) && !photoFailed"
+            [src]="member.photoUrl"
+            alt="{{ member.fullName }}"
+            class="avatar-photo"
+            (error)="onPhotoError()"
+          />
+          <!-- Show initials fallback if no photo or photo failed -->
+          <div
+            *ngIf="!member.photoUrl || !isValidUrl(member.photoUrl) || photoFailed"
+            class="avatar"
+          >
+            {{ initials(member.fullName) }}
+          </div>
+        </div>
+
+        <!-- Member Info -->
+        <div class="header-info">
+          <h1>{{ member.fullName }}</h1>
+          <p class="subtitle">{{ member.memberIdNumber }} · {{ member.status }}</p>
+        </div>
+      </div>
+
+      <!-- Edit Button -->
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="edit()"
+        class="edit-button"
+      >
+        <mat-icon>edit</mat-icon>
+        Edit
+      </button>
+    </div>
+
+    <!-- Personal Info Card -->
+    <mat-card class="info-card">
+      <mat-card-header>
+        <mat-card-title>Personal Information</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="label">Full Name</span>
+            <span class="value">{{ member.fullName }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Member ID</span>
+            <span class="value">{{ member.memberIdNumber }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Sex</span>
+            <span class="value">{{ member.sex }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">G'Father Name</span>
+            <span class="value">{{ member.gFatherName || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Birth Date</span>
+            <span class="value">{{
+              isValidDate(member.birthDate)
+                ? (member.birthDate | date: 'mediumDate')
+                : '—'
+            }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Starting Date</span>
+            <span class="value">{{
+              isValidDate(member.startingDate)
+                ? (member.startingDate | date: 'mediumDate')
+                : '—'
+            }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Email</span>
+            <span class="value">{{ member.email || '—' }}</span>
+          </div>
+          <div class="info-item">
+            <span class="label">Mobile Phone</span>
+            <span class="value">{{ member.mobilePhone }}</span>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Tabs -->
+    <mat-tab-group class="detail-tabs">
+      <!-- Education -->
+      <mat-tab label="Education ({{ member.education?.length || 0 }})">
+        <div class="tab-body">
+          <div *ngIf="!member.education?.length" class="empty">
+            No education records
+          </div>
+          <div *ngFor="let e of member.education" class="record-card">
+            <div class="record-title">
+              {{ e.educationType }} — {{ e.achievement }}
+            </div>
+            <div class="record-row">
+              <strong>School:</strong> {{ e.schoolCollegeUniversity }}
+            </div>
+            <div class="record-row">
+              <strong>Date:</strong>
+              {{
+                isValidDate(e.date) ? (e.date | date: 'mediumDate') : '—'
+              }}
+            </div>
+            <div class="record-row" *ngIf="e.remark">
+              <strong>Remark:</strong> {{ e.remark }}
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Training -->
+      <mat-tab label="Training ({{ member.training?.length || 0 }})">
+        <div class="tab-body">
+          <div *ngIf="!member.training?.length" class="empty">
+            No training records
+          </div>
+          <div *ngFor="let t of member.training" class="record-card">
+            <div class="record-title">{{ t.typeOfTraining }}</div>
+            <div class="record-row">
+              <strong>Institution:</strong> {{ t.nameOfInstitution }}
+            </div>
+            <div class="record-row">
+              <strong>Period:</strong>
+              {{
+                isValidDate(t.beginningDate)
+                  ? (t.beginningDate | date: 'mediumDate')
+                  : '—'
+              }}
+              →
+              {{
+                isValidDate(t.endingDate)
+                  ? (t.endingDate | date: 'mediumDate')
+                  : '—'
+              }}
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Other Experience -->
+      <mat-tab
+        label="Other Experience ({{ member.otherExperience?.length || 0 }})"
+      >
+        <div class="tab-body">
+          <div *ngIf="!member.otherExperience?.length" class="empty">
+            No other experience
+          </div>
+          <div *ngFor="let o of member.otherExperience" class="record-card">
+            <div class="record-title">{{ o.jobTitle }}</div>
+            <div class="record-row">
+              <strong>Company:</strong> {{ o.companyRegionCityWorda }}
+            </div>
+            <div class="record-row">
+              <strong>Period:</strong>
+              {{
+                isValidDate(o.beginningDate)
+                  ? (o.beginningDate | date: 'mediumDate')
+                  : '—'
+              }}
+              →
+              {{
+                isValidDate(o.endingDate)
+                  ? (o.endingDate | date: 'mediumDate')
+                  : 'Present'
+              }}
+            </div>
+            <div class="record-row" *ngIf="o.serviceYearsExperience">
+              <strong>Experience:</strong> {{ o.serviceYearsExperience }}
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Leadership Services -->
+      <mat-tab
+        label="Leadership ({{ member.leadershipServices?.length || 0 }})"
+      >
+        <div class="tab-body">
+          <div *ngIf="!member.leadershipServices?.length" class="empty">
+            No leadership records
+          </div>
+          <div *ngFor="let l of member.leadershipServices" class="record-card">
+            <div class="record-title">{{ l.typeOfExperience }}</div>
+            <div class="record-row">
+              <strong>Place:</strong> {{ l.companyRegionCityWorda }}
+            </div>
+            <div class="record-row">
+              <strong>Period:</strong>
+              {{
+                isValidDate(l.beginningDate)
+                  ? (l.beginningDate | date: 'mediumDate')
+                  : '—'
+              }}
+              →
+              {{
+                isValidDate(l.endingDate)
+                  ? (l.endingDate | date: 'mediumDate')
+                  : 'Present'
+              }}
+            </div>
+            <div class="record-row" *ngIf="l.salary != null">
+              <strong>Salary:</strong> {{ l.salary }} ETB
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Rewards -->
+      <mat-tab label="Rewards ({{ member.rewards?.length || 0 }})">
+        <div class="tab-body">
+          <div *ngIf="!member.rewards?.length" class="empty">No rewards</div>
+          <div *ngFor="let r of member.rewards" class="record-card">
+            <div class="record-title">{{ r.typeOfReward }}</div>
+            <div class="record-row">
+              <strong>By:</strong> {{ r.rewardBy }}
+            </div>
+            <div class="record-row">
+              <strong>Date:</strong>
+              {{
+                isValidDate(r.dateOfReward)
+                  ? (r.dateOfReward | date: 'mediumDate')
+                  : '—'
+              }}
+            </div>
+            <div class="record-row" *ngIf="r.reasonForReward">
+              <strong>Reason:</strong> {{ r.reasonForReward }}
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </div>
+</div>

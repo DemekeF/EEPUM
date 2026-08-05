@@ -13,7 +13,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 
 import { MemberService } from '../../core/services/member.service';
 import { MemberSummary } from '../../core/models/member.model';
-import { MemberDetailDialogComponent } from '../member-detail/member-detail-dialog.component';
+// import { MemberDetailDialogComponent } from '../member-detail/member-detail-dialog.component';
 import { CommonModule } from '@angular/common';
 // import { MemberDetailDialogComponent } from './member-detail-dialog/member-detail-dialog.component';
 
@@ -21,16 +21,23 @@ import { CommonModule } from '@angular/common';
   selector: 'app-member-list',
   standalone: true,
   imports: [
-    CommonModule,  
-    FormsModule, RouterLink,
-    MatFormFieldModule, MatInputModule, MatButtonModule, MatIconModule,
-    MatTableModule, MatChipsModule, MatProgressSpinnerModule, MatDialogModule, MatTooltipModule
+    CommonModule,
+    FormsModule,
+    RouterLink,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTableModule,
+    MatChipsModule,
+    MatProgressSpinnerModule,
+    MatDialogModule,
+    MatTooltipModule,
   ],
   templateUrl: './member-list.component.html',
-  styleUrls: ['./member-list.component.scss']
+  styleUrls: ['./member-list.component.scss'],
 })
 export class MemberListComponent implements OnInit {
-
   members: MemberSummary[] = [];
   term = '';
   loading = false;
@@ -41,7 +48,7 @@ export class MemberListComponent implements OnInit {
     private memberService: MemberService,
     private router: Router,
     private cdr: ChangeDetectorRef,
-    private dialog: MatDialog
+    private dialog: MatDialog,
   ) {}
 
   ngOnInit(): void {
@@ -61,7 +68,7 @@ export class MemberListComponent implements OnInit {
         console.error('Error loading members:', error);
         this.loading = false;
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 
@@ -75,8 +82,8 @@ export class MemberListComponent implements OnInit {
   get filteredMembers(): MemberSummary[] {
     if (!this.term.trim()) return this.members;
     const q = this.term.toLowerCase();
-    return this.members.filter(m =>
-      m.fullName.toLowerCase().includes(q) || m.memberIdNumber.toLowerCase().includes(q)
+    return this.members.filter(
+      (m) => m.fullName.toLowerCase().includes(q) || m.memberIdNumber.toLowerCase().includes(q),
     );
   }
 
@@ -85,27 +92,25 @@ export class MemberListComponent implements OnInit {
       .split(' ')
       .filter(Boolean)
       .slice(0, 2)
-      .map(n => n[0]?.toUpperCase())
+      .map((n) => n[0]?.toUpperCase())
       .join('');
   }
 
   statusClass(status: string): string {
     switch (status) {
-      case 'Active': return 'status-active';
-      case 'Inactive': return 'status-inactive';
-      case 'Suspended': return 'status-suspended';
-      default: return '';
+      case 'Active':
+        return 'status-active';
+      case 'Inactive':
+        return 'status-inactive';
+      case 'Suspended':
+        return 'status-suspended';
+      default:
+        return '';
     }
   }
 
   openDetail(id: number): void {
-    this.dialog.open(MemberDetailDialogComponent, {
-      width: '760px',
-      maxWidth: '95vw',
-      maxHeight: '88vh',
-      data: { memberId: id },
-      autoFocus: false,
-    });
+    this.router.navigate(['/members', id]);
   }
 
   openProfile(id: number): void {
