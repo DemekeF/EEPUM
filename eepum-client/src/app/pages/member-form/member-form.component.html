@@ -51,12 +51,12 @@
       </span>
     </div>
 
-    <!-- ========== WIZARD BODY (no mat-tab-group — plain ngSwitch) ========== -->
     <div class="member-tabs" [ngSwitch]="selectedTabIndex()">
 
       <!-- ==================== 1. PERSONAL INFO ==================== -->
       <div *ngSwitchCase="0" class="tab-content">
         <form [formGroup]="personalInfoForm" class="form-grid">
+
           <mat-form-field appearance="outline">
             <mat-label>Members ID Number</mat-label>
             <input matInput formControlName="memberIdNumber" placeholder="MEM-2026-001">
@@ -95,38 +95,55 @@
             <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
             <mat-datepicker #startPicker></mat-datepicker>
           </mat-form-field>
+        <!-- Location -->
+<mat-form-field appearance="outline">
+  <mat-label>Location</mat-label>
+  <mat-select formControlName="location">
+    <mat-option *ngFor="let loc of locations" [value]="loc">
+      <strong>{{ loc.code }}</strong> - {{ loc.locationName }}
+    </mat-option>
+  </mat-select>
+</mat-form-field>
 
+<!-- Job Code -->
+<mat-form-field appearance="outline">
+  <mat-label>Job Code</mat-label>
+  <mat-select formControlName="jobCode">
+    <mat-option *ngFor="let job of jobCodes" [value]="job">
+      <strong>{{ job.code }}</strong> - {{ job.jobName }}
+    </mat-option>
+  </mat-select>
+</mat-form-field>
           <mat-form-field appearance="outline">
             <mat-label>Email</mat-label>
             <input matInput type="email" formControlName="email">
           </mat-form-field>
 
-         <mat-form-field appearance="outline">
-         <mat-label>Mobile Phone</mat-label>
-          <input matInput formControlName="mobilePhone" placeholder="+2519...">
-          <mat-error *ngIf="personalInfoForm.get('mobilePhone')?.hasError('required')">Required</mat-error>
-        </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>Mobile Phone</mat-label>
+            <input matInput formControlName="mobilePhone" placeholder="+2519...">
+            <mat-error *ngIf="personalInfoForm.get('mobilePhone')?.hasError('required')">Required</mat-error>
+          </mat-form-field>
+          <!-- Photo -->
+          <div class="photo-upload-field">
+            <label class="photo-upload-label">Photo</label>
 
-        <!-- Photo (browse from disk) -->
-        <div class="photo-upload-field">
-          <label class="photo-upload-label">Photo</label>
+            <div class="photo-preview-wrap" *ngIf="photoPreview()">
+              <img [src]="photoPreview()" alt="Member photo preview" class="photo-preview">
+              <button mat-icon-button color="warn" type="button"
+                      (click)="clearPhoto()" matTooltip="Remove photo">
+                <mat-icon>close</mat-icon>
+              </button>
+            </div>
 
-          <div class="photo-preview-wrap" *ngIf="photoPreview()">
-            <img [src]="photoPreview()" alt="Member photo preview" class="photo-preview">
-            <button mat-icon-button color="warn" type="button"
-                    (click)="clearPhoto()" matTooltip="Remove photo">
-              <mat-icon>close</mat-icon>
+            <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)">
+
+            <button mat-stroked-button type="button" (click)="photoInput.click()">
+              <mat-icon>photo_camera</mat-icon>
+              {{ photoPreview() ? 'Change Photo' : 'Browse Photo' }}
             </button>
+            <p class="photo-hint">JPG or PNG, up to 2MB</p>
           </div>
-
-          <input #photoInput type="file" accept="image/*" hidden (change)="onPhotoSelected($event)">
-
-          <button mat-stroked-button type="button" (click)="photoInput.click()">
-            <mat-icon>photo_camera</mat-icon>
-            {{ photoPreview() ? 'Change Photo' : 'Browse Photo' }}
-          </button>
-          <p class="photo-hint">JPG or PNG, up to 2MB</p>
-        </div>
         </form>
 
         <div class="step-actions">
@@ -145,46 +162,61 @@
         <form [formGroup]="educationForm">
           <div formArrayName="rows">
             <div *ngFor="let row of educationRows.controls; let i = index"
-                 [formGroupName]="i"
-                 class="section-row"
-                 [class.section-row-readonly]="row.get('id')?.value">
+                [formGroupName]="i"
+                class="section-row">
 
+              <!-- Education Type -->
               <mat-form-field appearance="outline">
                 <mat-label>Education Type</mat-label>
-                <input matInput formControlName="educationType" [readonly]="row.get('id')?.value">
+                <input matInput
+                      formControlName="educationCode"
+                      [matAutocomplete]="eduAuto"
+                      (input)="onEduInput($event)"
+                      placeholder="Type code (e.g. 6011)...">
+                <mat-autocomplete #eduAuto="matAutocomplete"
+                                  [displayWith]="displayEducationCode"
+                                  (opened)="filterEducationCodes('')">
+                  <mat-option *ngFor="let code of filteredEducationCodes" [value]="code">
+                    <strong>{{ code.code }}</strong> – {{ code.educationType }}
+                  </mat-option>
+                </mat-autocomplete>
               </mat-form-field>
 
+              <!-- University -->
               <mat-form-field appearance="outline">
-                <mat-label>Achievement</mat-label>
-                <input matInput formControlName="achievement" [readonly]="row.get('id')?.value">
+                <mat-label>University</mat-label>
+                <input matInput
+                      formControlName="university"
+                      [matAutocomplete]="uniAuto"
+                      (input)="onUniInput($event)"
+                      placeholder="Type code (e.g. AAU)...">
+                <mat-autocomplete #uniAuto="matAutocomplete"
+                                  [displayWith]="displayUniversity"
+                                  (opened)="filterUniversities('')">
+                  <mat-option *ngFor="let uni of filteredUniversities" [value]="uni">
+                    <strong>{{ uni.code }}</strong> – {{ uni.universityName }}
+                  </mat-option>
+                </mat-autocomplete>
               </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>School / College / University</mat-label>
-                <input matInput formControlName="schoolCollegeUniversity" [readonly]="row.get('id')?.value">
-              </mat-form-field>
-
+              <!-- Date -->
               <mat-form-field appearance="outline">
                 <mat-label>Date</mat-label>
-                <input matInput [matDatepicker]="eduDate" formControlName="date" [readonly]="row.get('id')?.value">
-                <mat-datepicker-toggle matSuffix [for]="eduDate" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <input matInput [matDatepicker]="eduDate" formControlName="date">
+                <mat-datepicker-toggle matSuffix [for]="eduDate"></mat-datepicker-toggle>
                 <mat-datepicker #eduDate></mat-datepicker>
               </mat-form-field>
 
+              <!-- Remark -->
               <mat-form-field appearance="outline">
                 <mat-label>Remark</mat-label>
-                <input matInput formControlName="remark" [readonly]="row.get('id')?.value">
+                <input matInput formControlName="remark">
               </mat-form-field>
 
               <button mat-icon-button color="warn" type="button"
-                      *ngIf="!row.get('id')?.value"
                       (click)="removeEducationRow(i)" matTooltip="Remove">
                 <mat-icon>delete</mat-icon>
               </button>
-
-              <span *ngIf="row.get('id')?.value" class="saved-badge" matTooltip="Already saved">
-                <mat-icon>lock</mat-icon>
-              </span>
             </div>
           </div>
 
@@ -228,15 +260,23 @@
 
               <mat-form-field appearance="outline">
                 <mat-label>Beginning Date</mat-label>
-                <input matInput [matDatepicker]="trainStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
-                <mat-datepicker-toggle matSuffix [for]="trainStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <input matInput [matDatepicker]="trainStart"
+                       formControlName="beginningDate"
+                       [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="trainStart"
+                                       [disabled]="!!row.get('id')?.value">
+                </mat-datepicker-toggle>
                 <mat-datepicker #trainStart></mat-datepicker>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Ending Date</mat-label>
-                <input matInput [matDatepicker]="trainEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
-                <mat-datepicker-toggle matSuffix [for]="trainEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <input matInput [matDatepicker]="trainEnd"
+                       formControlName="endingDate"
+                       [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="trainEnd"
+                                       [disabled]="!!row.get('id')?.value">
+                </mat-datepicker-toggle>
                 <mat-datepicker #trainEnd></mat-datepicker>
               </mat-form-field>
 
@@ -292,21 +332,30 @@
 
               <mat-form-field appearance="outline">
                 <mat-label>Beginning Date</mat-label>
-                <input matInput [matDatepicker]="oeStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
-                <mat-datepicker-toggle matSuffix [for]="oeStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <input matInput [matDatepicker]="oeStart"
+                       formControlName="beginningDate"
+                       [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="oeStart"
+                                       [disabled]="!!row.get('id')?.value">
+                </mat-datepicker-toggle>
                 <mat-datepicker #oeStart></mat-datepicker>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Ending Date</mat-label>
-                <input matInput [matDatepicker]="oeEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
-                <mat-datepicker-toggle matSuffix [for]="oeEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <input matInput [matDatepicker]="oeEnd"
+                       formControlName="endingDate"
+                       [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="oeEnd"
+                                       [disabled]="!!row.get('id')?.value">
+                </mat-datepicker-toggle>
                 <mat-datepicker #oeEnd></mat-datepicker>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Service Years / Experience</mat-label>
-                <input matInput formControlName="serviceYearsExperience" [readonly]="row.get('id')?.value">
+                <input matInput formControlName="serviceYearsExperience"
+                       [readonly]="row.get('id')?.value">
               </mat-form-field>
 
               <button mat-icon-button color="warn" type="button"
@@ -340,7 +389,7 @@
         </div>
       </div>
 
-      <!-- ==================== 5. LEADERSHIP SERVICE ==================== -->
+      <!-- ==================== 5. LEADERSHIP ==================== -->
       <div *ngSwitchCase="4" class="tab-content">
         <form [formGroup]="leadershipForm">
           <div formArrayName="rows">
@@ -361,21 +410,30 @@
 
               <mat-form-field appearance="outline">
                 <mat-label>Beginning Date</mat-label>
-                <input matInput [matDatepicker]="ldStart" formControlName="beginningDate" [readonly]="row.get('id')?.value">
-                <mat-datepicker-toggle matSuffix [for]="ldStart" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <input matInput [matDatepicker]="ldStart"
+                       formControlName="beginningDate"
+                       [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="ldStart"
+                                       [disabled]="!!row.get('id')?.value">
+                </mat-datepicker-toggle>
                 <mat-datepicker #ldStart></mat-datepicker>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Ending Date</mat-label>
-                <input matInput [matDatepicker]="ldEnd" formControlName="endingDate" [readonly]="row.get('id')?.value">
-                <mat-datepicker-toggle matSuffix [for]="ldEnd" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <input matInput [matDatepicker]="ldEnd"
+                       formControlName="endingDate"
+                       [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="ldEnd"
+                                       [disabled]="!!row.get('id')?.value">
+                </mat-datepicker-toggle>
                 <mat-datepicker #ldEnd></mat-datepicker>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Salary</mat-label>
-                <input matInput type="number" formControlName="salary" [readonly]="row.get('id')?.value">
+                <input matInput type="number" formControlName="salary"
+                       [readonly]="row.get('id')?.value">
               </mat-form-field>
 
               <button mat-icon-button color="warn" type="button"
@@ -409,7 +467,7 @@
         </div>
       </div>
 
-      <!-- ==================== 6. REWARD (final step) ==================== -->
+      <!-- ==================== 6. REWARD ==================== -->
       <div *ngSwitchCase="5" class="tab-content">
         <form [formGroup]="rewardForm">
           <div formArrayName="rows">
@@ -430,14 +488,19 @@
 
               <mat-form-field appearance="outline">
                 <mat-label>Date of Reward</mat-label>
-                <input matInput [matDatepicker]="rewardDate" formControlName="dateOfReward" [readonly]="row.get('id')?.value">
-                <mat-datepicker-toggle matSuffix [for]="rewardDate" [disabled]="!!row.get('id')?.value"></mat-datepicker-toggle>
+                <input matInput [matDatepicker]="rewardDate"
+                       formControlName="dateOfReward"
+                       [readonly]="row.get('id')?.value">
+                <mat-datepicker-toggle matSuffix [for]="rewardDate"
+                                       [disabled]="!!row.get('id')?.value">
+                </mat-datepicker-toggle>
                 <mat-datepicker #rewardDate></mat-datepicker>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Reason for Reward</mat-label>
-                <input matInput formControlName="reasonForReward" [readonly]="row.get('id')?.value">
+                <input matInput formControlName="reasonForReward"
+                       [readonly]="row.get('id')?.value">
               </mat-form-field>
 
               <button mat-icon-button color="warn" type="button"

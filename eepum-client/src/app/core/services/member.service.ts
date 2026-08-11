@@ -11,6 +11,7 @@ import { Member, MemberSummary } from '../../core/models/member.model';
 export class MemberService {
 
   private readonly baseUrl = `${environment.apiBaseUrl}/Members`;
+  private readonly apiUrl = environment.apiBaseUrl;
   private readonly REQUEST_TIMEOUT_MS = 15000; // fail loudly after 15s instead of hanging forever
 
   constructor(private http: HttpClient) {}
@@ -46,6 +47,25 @@ export class MemberService {
   addOtherExperience(memberId: number, data: any): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${memberId}/other-experiences`, data).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
+  getEducationCodes(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/EducationCodes`);
+}
+
+getUniversities(): Observable<any[]> {
+  return this.http.get<any[]>(`${this.apiUrl}/Universities`);
+}
+
+addEducations(memberId: number, data: any): Observable<void> {
+  return this.http.post<void>(
+    `${this.baseUrl}/${memberId}/educations`,
+    {
+      educationCodeId: data.educationCodeId,
+      universityId: data.universityId,
+      date: data.date,
+      remark: data.remark
+    }
+  );
+}
 
   addLeadershipService(memberId: number, data: any): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${memberId}/leadership-services`, data).pipe(timeout(this.REQUEST_TIMEOUT_MS));
@@ -54,4 +74,29 @@ export class MemberService {
   addReward(memberId: number, data: any): Observable<void> {
     return this.http.post<void>(`${this.baseUrl}/${memberId}/rewards`, data).pipe(timeout(this.REQUEST_TIMEOUT_MS));
   }
+  // Locations
+getLocations() { return this.http.get<any[]>(`${this.apiUrl}/locations`); }
+createLocation(dto: any) { return this.http.post(`${this.apiUrl}/locations`, dto); }
+
+updateLocation(id: number, dto: any) { return this.http.put(`${this.apiUrl}/locations/${id}`, dto); }
+deleteLocation(id: number) { return this.http.delete(`${this.apiUrl}/locations/${id}`); }
+
+// Job Codes
+getJobCodes() { return this.http.get<any[]>(`${this.apiUrl}/jobcodes`); }
+createJobCode(dto: any) { return this.http.post(`${this.apiUrl}/jobcodes`, dto); }
+
+updateJobCode(id: number, dto: any) { return this.http.put(`${this.apiUrl}/jobcodes/${id}`, dto); }
+deleteJobCode(id: number) { return this.http.delete(`${this.apiUrl}/jobcodes/${id}`); }
+
+// Education Codes (if not already present)
+createEducationCode(dto: any) { return this.http.post(`${this.apiUrl}/educationcodes`, dto); }
+updateEducationCode(id: number, dto: any) { return this.http.put(`${this.apiUrl}/educationcodes/${id}`, dto); }
+
+deleteEducationCode(id: number) { return this.http.delete(`${this.apiUrl}/educationcodes/${id}`); }
+
+// Universities
+createUniversity(dto: any) { return this.http.post(`${this.apiUrl}/universities`, dto); }
+updateUniversity(id: number, dto: any) { return this.http.put(`${this.apiUrl}/universities/${id}`, dto); }
+
+deleteUniversity(id: number) { return this.http.delete(`${this.apiUrl}/universities/${id}`); }
 }

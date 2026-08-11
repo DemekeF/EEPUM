@@ -16,7 +16,7 @@
   <div class="toolbar-row">
     <mat-form-field appearance="outline" class="search-field">
       <mat-icon matPrefix class="search-icon">search</mat-icon>
-      <mat-label>Search by name or member ID</mat-label>
+      <mat-label>Search by name, member ID, location or job</mat-label>
       <input matInput [(ngModel)]="term" (keyup.enter)="load()" />
       <button *ngIf="term" matSuffix mat-icon-button aria-label="Clear" (click)="clearSearch()">
         <mat-icon>close</mat-icon>
@@ -70,6 +70,30 @@
       <th mat-header-cell *matHeaderCellDef>Member ID</th>
       <td mat-cell *matCellDef="let member">
         <span class="mono-text">{{ member.memberIdNumber }}</span>
+      </td>
+    </ng-container>
+
+    <!-- Location -->
+    <ng-container matColumnDef="location">
+      <th mat-header-cell *matHeaderCellDef>Location</th>
+      <td mat-cell *matCellDef="let member">
+        <span *ngIf="member.locationName; else noLocation">
+          <span class="code-badge">{{ member.locationCode }}</span>
+          {{ member.locationName }}
+        </span>
+        <ng-template #noLocation>—</ng-template>
+      </td>
+    </ng-container>
+
+    <!-- Job Code -->
+    <ng-container matColumnDef="jobCode">
+      <th mat-header-cell *matHeaderCellDef>Job Code</th>
+      <td mat-cell *matCellDef="let member">
+        <span *ngIf="member.jobName; else noJob">
+          <span class="code-badge">{{ member.jobCode }}</span>
+          {{ member.jobName }}
+        </span>
+        <ng-template #noJob>—</ng-template>
       </td>
     </ng-container>
 

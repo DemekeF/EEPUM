@@ -1,6 +1,6 @@
 import { Component, OnInit, OnDestroy, ChangeDetectorRef } from '@angular/core';
 import { NgFor, NgIf, DatePipe } from '@angular/common';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,6 +8,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
+
 import { MemberService } from '../../core/services/member.service';
 
 @Component({
@@ -17,7 +18,6 @@ import { MemberService } from '../../core/services/member.service';
     NgFor,
     NgIf,
     DatePipe,
-    RouterLink,
     MatCardModule,
     MatButtonModule,
     MatIconModule,
@@ -70,10 +70,9 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
 
     this.memberService.getById(id).subscribe({
       next: (data) => {
-        console.log('Member loaded:', data);
         this.member = data;
         this.isLoading = false;
-        this.cdr.markForCheck(); // force Angular to reflect this update in the view
+        this.cdr.markForCheck();
       },
       error: (err) => {
         console.error('Load member failed:', err);
@@ -84,10 +83,6 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
     });
   }
 
-  /**
-   * Extract initials from full name for avatar fallback
-   * e.g., "Abebe Kebede" -> "AK"
-   */
   initials(fullName: string | null | undefined): string {
     if (!fullName || fullName.trim().length === 0) return '?';
 
@@ -100,11 +95,11 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
       .join('');
   }
 
-  /**
-   * Validate URL format to check if it's a valid URL
-   */
   isValidUrl(url: string | null | undefined): boolean {
     if (!url || typeof url !== 'string') return false;
+
+    // Support data URLs (base64 photos) and normal http(s) URLs
+    if (url.startsWith('data:image/')) return true;
 
     try {
       new URL(url);
@@ -114,34 +109,21 @@ export class MemberDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  /**
-   * Handle photo load error - triggers fallback to initials
-   */
   onPhotoError(): void {
-    console.warn('Photo failed to load');
     this.photoFailed = true;
     this.cdr.markForCheck();
   }
 
-  /**
-   * Check if date is valid (after year 1900)
-   */
   isValidDate(dateStr: string | null | undefined): boolean {
     if (!dateStr) return false;
     const year = new Date(dateStr).getFullYear();
     return year > 1900;
   }
 
-  /**
-   * Navigate back to members list
-   */
   goBack(): void {
     this.router.navigate(['/members']);
   }
 
-  /**
-   * Navigate to edit page
-   */
   edit(): void {
     this.router.navigate(['/members', this.member.id, 'edit']);
   }

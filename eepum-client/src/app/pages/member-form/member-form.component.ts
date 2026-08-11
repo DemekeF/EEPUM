@@ -13,6 +13,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { firstValueFrom, Observable } from 'rxjs';
 
 import { MemberService } from '../../core/services/member.service';
@@ -27,7 +28,6 @@ interface SectionConfig {
   successMessage: string;
 }
 
-// Keep the upload sane — large base64 photos bloat the DTO/payload.
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 2 MB
 
 @Component({
@@ -35,19 +35,18 @@ const MAX_PHOTO_BYTES = 2 * 1024 * 1024; // 2 MB
   standalone: true,
   imports: [
     NgFor, NgIf, NgSwitch, NgSwitchCase,
-    ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatSelectModule,
-    MatDatepickerModule, MatButtonModule, MatSnackBarModule, MatIconModule,
-    MatProgressSpinnerModule, MatTooltipModule
+    ReactiveFormsModule,
+    MatFormFieldModule, MatInputModule, MatSelectModule,
+    MatDatepickerModule, MatButtonModule, MatSnackBarModule,
+    MatIconModule, MatProgressSpinnerModule, MatTooltipModule,
+    MatAutocompleteModule
   ],
   templateUrl: './member-form.component.html',
   styleUrls: ['./member-form.component.scss']
 })
 export class MemberFormComponent implements OnInit {
 
-  // ==================== SIGNALS (replace plain fields to avoid NG0100) ====================
-  // Signals notify Angular's renderer directly, regardless of zone/zoneless
-  // mode or when the mutation happens (inside a promise, setTimeout, HTTP
-  // callback, etc.) — this is the officially correct fix, not a timing hack.
+  // ==================== SIGNALS ====================
   memberId = signal<number | null>(null);
   isLoading = signal(false);
   selectedTabIndex = signal(0);
@@ -59,12 +58,19 @@ export class MemberFormComponent implements OnInit {
   savingLeadership = signal(false);
   savingReward = signal(false);
 
-  // Photo upload preview (data URL) — mirrors personalInfoForm.photoUrl
   photoPreview = signal<string | null>(null);
+
+  // Lookups
+  educationCodes: any[] = [];
+  universities: any[] = [];
+  locations: any[] = [];
+  jobCodes: any[] = [];
+
+  filteredEducationCodes: any[] = [];
+  filteredUniversities: any[] = [];
 
   @ViewChild('photoInput') photoInputRef!: ElementRef<HTMLInputElement>;
 
-  // Derived state — recomputed automatically whenever memberId changes
   sectionsUnlocked = computed(() => this.memberId() !== null);
   formTitle = computed(() => this.memberId() ? 'Edit Member' : 'New Member Registration');
 
@@ -100,7 +106,11 @@ export class MemberFormComponent implements OnInit {
       startingDate: [null, Validators.required],
       email: [''],
       mobilePhone: ['', Validators.required],
-      photoUrl: [null]   // matches CreateMemberDto.PhotoUrl (nullable string) — holds a data URL once a photo is browsed
+      photoUrl: [null],
+
+      // Store the FULL object (matches your HTML [value]="loc" / [value]="job")
+      location: [null],
+      jobCode: [null]
     });
 
     this.educationForm = this.fb.group({ rows: this.fb.array([]) });
@@ -125,14 +135,18 @@ export class MemberFormComponent implements OnInit {
         formArray: () => this.educationForm.get('rows') as FormArray,
         newRow: (data?: any) => this.fb.group({
           id: [data?.id ?? null],
-          educationType: [data?.educationType ?? '', Validators.required],
-          achievement: [data?.achievement ?? '', Validators.required],
-          schoolCollegeUniversity: [data?.schoolCollegeUniversity ?? '', Validators.required],
+          educationCode: [data?.educationCode ?? null, Validators.required],
+          university: [data?.university ?? null, Validators.required],
           date: [data?.date ?? null, Validators.required],
           remark: [data?.remark ?? '']
         }),
-        addRequest: (memberId, row) => this.memberService.addEducation(memberId, row),
-        requiredField: 'educationType',
+        addRequest: (memberId, row) => this.memberService.addEducation(memberId, {
+          educationCodeId: row.educationCode?.id,
+          universityId: row.university?.id,
+          date: row.date,
+          remark: row.remark
+        }),
+        requiredField: 'educationCode',
         nextTabIndex: 2,
         successMessage: 'Education saved. Now add Training.'
       },
@@ -201,7 +215,7 @@ export class MemberFormComponent implements OnInit {
     };
   }
 
-  // ==================== GETTERS (FormArrays — unaffected by signals) ====================
+  // ==================== GETTERS ====================
   get educationRows(): FormArray { return this.sections['education'].formArray(); }
   get trainingRows(): FormArray { return this.sections['training'].formArray(); }
   get otherExperienceRows(): FormArray { return this.sections['otherExperience'].formArray(); }
@@ -210,8 +224,7 @@ export class MemberFormComponent implements OnInit {
 
   // ==================== ADD / REMOVE ====================
   private addRow(sectionKey: string): void {
-    const section = this.sections[sectionKey];
-    section.formArray().push(section.newRow());
+    this.sections[sectionKey].formArray().push(this.sections[sectionKey].newRow());
   }
 
   private removeRow(sectionKey: string, index: number): void {
@@ -233,15 +246,11 @@ export class MemberFormComponent implements OnInit {
   addRewardRow(): void { this.addRow('reward'); }
   removeRewardRow(i: number): void { this.removeRow('reward', i); }
 
-  // ==================== PHOTO UPLOAD (browse from disk) ====================
-  triggerPhotoBrowse(): void {
-    this.photoInputRef?.nativeElement.click();
-  }
-
+  // ==================== PHOTO ====================
   onPhotoSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
-    if (!file) { return; }
+    if (!file) return;
 
     if (!file.type.startsWith('image/')) {
       this.notify('Please choose an image file.');
@@ -261,9 +270,7 @@ export class MemberFormComponent implements OnInit {
       this.personalInfoForm.patchValue({ photoUrl: dataUrl });
       this.photoPreview.set(dataUrl);
     };
-    reader.onerror = () => {
-      this.notify('Failed to read the selected photo.');
-    };
+    reader.onerror = () => this.notify('Failed to read the selected photo.');
     reader.readAsDataURL(file);
   }
 
@@ -275,14 +282,66 @@ export class MemberFormComponent implements OnInit {
     }
   }
 
+  // ==================== EDUCATION / UNIVERSITY FILTER ====================
+  filterEducationCodes(term: string): void {
+    const t = (term || '').toLowerCase().trim();
+    if (!t) {
+      this.filteredEducationCodes = [...this.educationCodes];
+      return;
+    }
+    this.filteredEducationCodes = this.educationCodes.filter(c =>
+      (c.code || '').toLowerCase().includes(t) ||
+      (c.educationType || '').toLowerCase().includes(t)
+    );
+  }
+
+  filterUniversities(term: string): void {
+    const t = (term || '').toLowerCase().trim();
+    if (!t) {
+      this.filteredUniversities = [...this.universities];
+      return;
+    }
+    this.filteredUniversities = this.universities.filter(u =>
+      (u.code || '').toLowerCase().includes(t) ||
+      (u.universityName || '').toLowerCase().includes(t)
+    );
+  }
+
+  onEduInput(event: Event): void {
+    this.filterEducationCodes((event.target as HTMLInputElement).value);
+  }
+
+  onUniInput(event: Event): void {
+    this.filterUniversities((event.target as HTMLInputElement).value);
+  }
+
+  displayEducationCode = (value: any): string => {
+    if (!value) return '';
+    if (typeof value === 'number') {
+      const found = this.educationCodes.find(c => c.id === value);
+      return found ? found.educationType : '';
+    }
+    return value.educationType || '';
+  };
+
+  displayUniversity = (value: any): string => {
+    if (!value) return '';
+    if (typeof value === 'number') {
+      const found = this.universities.find(u => u.id === value);
+      return found ? found.universityName : '';
+    }
+    return value.universityName || '';
+  };
+
   // ==================== INIT ====================
   ngOnInit(): void {
     const idParam = this.route.snapshot.paramMap.get('id');
 
     if (idParam) {
       this.memberId.set(+idParam);
-      this.loadMember(+idParam);
+      this.loadLookupsAndMember(+idParam);
     } else {
+      this.loadLookupsOnly();
       this.addEducationRow();
       this.addTrainingRow();
       this.addOtherExperienceRow();
@@ -291,46 +350,180 @@ export class MemberFormComponent implements OnInit {
     }
   }
 
-  private loadMember(id: number): void {
+  private loadLookupsOnly(): void {
+    this.memberService.getEducationCodes().subscribe({
+      next: (data) => {
+        this.educationCodes = data || [];
+        this.filteredEducationCodes = [...this.educationCodes];
+      },
+      error: (err) => console.error('Failed to load education codes', err)
+    });
+
+    this.memberService.getUniversities().subscribe({
+      next: (data) => {
+        this.universities = data || [];
+        this.filteredUniversities = [...this.universities];
+      },
+      error: (err) => console.error('Failed to load universities', err)
+    });
+
+    this.memberService.getLocations().subscribe({
+      next: (data) => this.locations = data || [],
+      error: (err) => console.error('Failed to load locations', err)
+    });
+
+    this.memberService.getJobCodes().subscribe({
+      next: (data) => this.jobCodes = data || [],
+      error: (err) => console.error('Failed to load job codes', err)
+    });
+  }
+
+  private loadLookupsAndMember(id: number): void {
     this.isLoading.set(true);
 
-    this.memberService.getById(id).subscribe({
-      next: (m) => {
-        this.personalInfoForm.patchValue({
-          memberIdNumber: m.memberIdNumber,
-          fullName: m.fullName,
-          sex: m.sex,
-          gFatherName: m.gFatherName,
-          birthDate: m.birthDate,
-          startingDate: m.startingDate,
-          email: m.email,
-          mobilePhone: m.mobilePhone,
-          photoUrl: m.photoUrl
-        });
-        this.photoPreview.set(m.photoUrl ?? null);
+    Promise.all([
+      firstValueFrom(this.memberService.getEducationCodes()).catch(() => []),
+      firstValueFrom(this.memberService.getUniversities()).catch(() => []),
+      firstValueFrom(this.memberService.getLocations()).catch(() => []),
+      firstValueFrom(this.memberService.getJobCodes()).catch(() => [])
+    ]).then(([eduCodes, unis, locs, jobs]) => {
+      this.educationCodes = eduCodes || [];
+      this.filteredEducationCodes = [...this.educationCodes];
+      this.universities = unis || [];
+      this.filteredUniversities = [...this.universities];
+      this.locations = locs || [];
+      this.jobCodes = jobs || [];
 
-        m.education?.forEach((e: any) => this.educationRows.push(this.sections['education'].newRow(e)));
-        m.training?.forEach((t: any) => this.trainingRows.push(this.sections['training'].newRow(t)));
-        m.otherExperience?.forEach((o: any) => this.otherExperienceRows.push(this.sections['otherExperience'].newRow(o)));
-        m.leadershipServices?.forEach((l: any) => this.leadershipRows.push(this.sections['leadership'].newRow(l)));
-        m.rewards?.forEach((r: any) => this.rewardRows.push(this.sections['reward'].newRow(r)));
+      this.memberService.getById(id).subscribe({
+        next: (m) => this.populateForm(m),
+        error: (err) => {
+          console.error('Failed to load member:', err);
+          console.log("Location: "+this.locations);
+          console.log("Job Code: "+this.jobCodes);
+         
 
-        if (m.approval) this.approvalForm.patchValue(m.approval);
-
-        if (this.educationRows.length === 0) this.addEducationRow();
-        if (this.trainingRows.length === 0) this.addTrainingRow();
-        if (this.otherExperienceRows.length === 0) this.addOtherExperienceRow();
-        if (this.leadershipRows.length === 0) this.addLeadershipRow();
-        if (this.rewardRows.length === 0) this.addRewardRow();
-
-        this.isLoading.set(false);
-      },
-      error: (err) => {
-        console.error('Failed to load member:', err);
-        this.isLoading.set(false);
-        this.notify('Failed to load member');
-      }
+          this.isLoading.set(false);
+          this.notify('Failed to load member');
+        }
+      });
     });
+  }
+
+  private populateForm(m: any): void {
+    // Sex
+    let sexValue = 1;
+    if (typeof m.sex === 'string') {
+      sexValue = m.sex.toLowerCase() === 'female' ? 2 : 1;
+    } else if (typeof m.sex === 'number') {
+      sexValue = m.sex;
+    }
+
+    const safeDate = (d: any) => {
+      if (!d) return null;
+      const year = new Date(d).getFullYear();
+      return year > 1900 ? d : null;
+    };
+
+    // Find the full objects so the mat-select can show the selected value
+    const locationObj =
+      this.locations.find(l => l.id === m.locationId) ||
+      (m.locationId ? { id: m.locationId, locationName: m.locationName, code: m.locationCode } : null);
+
+    const jobCodeObj =
+      this.jobCodes.find(j => j.id === m.jobCodeId) ||
+      (m.jobCodeId ? { id: m.jobCodeId, jobName: m.jobName, code: m.jobCode } : null);
+
+    this.personalInfoForm.patchValue({
+      memberIdNumber: m.memberIdNumber,
+      fullName: m.fullName,
+      sex: sexValue,
+      gFatherName: m.gFatherName,
+      birthDate: safeDate(m.birthDate),
+      startingDate: safeDate(m.startingDate),
+      email: m.email,
+      mobilePhone: m.mobilePhone,
+      photoUrl: m.photoUrl,
+      location: locationObj,
+      jobCode: jobCodeObj
+    });
+    this.photoPreview.set(m.photoUrl ?? null);
+
+    // ===== Education =====
+    this.educationRows.clear();
+    (m.education || []).forEach((e: any) => {
+      const eduCodeObj =
+        this.educationCodes.find(c => c.id === e.educationCodeId) ||
+        (e.educationCodeId
+          ? { id: e.educationCodeId, code: e.code, educationType: e.educationType, achievement: e.achievement }
+          : null);
+
+      const uniObj =
+        this.universities.find(u => u.id === e.universityId) ||
+        (e.universityId
+          ? { id: e.universityId, code: e.universityCode, universityName: e.universityName }
+          : null);
+
+      this.educationRows.push(
+        this.sections['education'].newRow({
+          id: e.id,
+          educationCode: eduCodeObj,
+          university: uniObj,
+          date: safeDate(e.date),
+          remark: e.remark
+        })
+      );
+    });
+
+    // ===== Training =====
+    this.trainingRows.clear();
+    (m.training || []).forEach((t: any) =>
+      this.trainingRows.push(this.sections['training'].newRow({
+        ...t,
+        beginningDate: safeDate(t.beginningDate),
+        endingDate: safeDate(t.endingDate)
+      }))
+    );
+
+    // ===== Other Experience =====
+    this.otherExperienceRows.clear();
+    (m.otherExperience || []).forEach((o: any) =>
+      this.otherExperienceRows.push(this.sections['otherExperience'].newRow({
+        ...o,
+        beginningDate: safeDate(o.beginningDate),
+        endingDate: safeDate(o.endingDate)
+      }))
+    );
+
+    // ===== Leadership =====
+    this.leadershipRows.clear();
+    (m.leadershipServices || []).forEach((l: any) =>
+      this.leadershipRows.push(this.sections['leadership'].newRow({
+        ...l,
+        beginningDate: safeDate(l.beginningDate),
+        endingDate: safeDate(l.endingDate)
+      }))
+    );
+
+    // ===== Rewards =====
+    this.rewardRows.clear();
+    (m.rewards || []).forEach((r: any) =>
+      this.rewardRows.push(this.sections['reward'].newRow({
+        ...r,
+        dateOfReward: safeDate(r.dateOfReward)
+      }))
+    );
+
+    if (m.approval) {
+      this.approvalForm.patchValue(m.approval);
+    }
+
+    if (this.educationRows.length === 0) this.addEducationRow();
+    if (this.trainingRows.length === 0) this.addTrainingRow();
+    if (this.otherExperienceRows.length === 0) this.addOtherExperienceRow();
+    if (this.leadershipRows.length === 0) this.addLeadershipRow();
+    if (this.rewardRows.length === 0) this.addRewardRow();
+
+    this.isLoading.set(false);
   }
 
   // ==================== HELPERS ====================
@@ -339,10 +532,13 @@ export class MemberFormComponent implements OnInit {
   }
 
   private extractErrorMessage(err: any, fallback: string): string {
-    return err?.error?.join?.(', ') || err?.error?.title || err?.message || fallback;
+    return err?.error?.join?.(', ')
+        || err?.error?.title
+        || err?.message
+        || fallback;
   }
 
-  // ==================== STEP 1 – PERSONAL INFO ====================
+  // ==================== SAVE PERSONAL INFO ====================
   async saveAndNextPersonalInfo(): Promise<void> {
     if (this.personalInfoForm.invalid) {
       this.personalInfoForm.markAllAsTouched();
@@ -353,7 +549,24 @@ export class MemberFormComponent implements OnInit {
     this.savingPersonalInfo.set(true);
 
     try {
-      const payload = { ...this.personalInfoForm.value, ...this.approvalForm.value };
+      const formValue = this.personalInfoForm.value;
+
+      // Convert full objects → IDs for the backend
+      const payload = {
+        memberIdNumber: formValue.memberIdNumber,
+        fullName: formValue.fullName,
+        sex: formValue.sex,
+        gFatherName: formValue.gFatherName,
+        birthDate: formValue.birthDate,
+        startingDate: formValue.startingDate,
+        email: formValue.email,
+        mobilePhone: formValue.mobilePhone,
+        photoUrl: formValue.photoUrl,
+        locationId: formValue.location?.id ?? null,
+        jobCodeId: formValue.jobCode?.id ?? null,
+        ...this.approvalForm.value
+      };
+
       const currentId = this.memberId();
 
       if (!currentId) {
@@ -371,7 +584,6 @@ export class MemberFormComponent implements OnInit {
         await firstValueFrom(
           this.memberService.update(currentId, { ...payload, id: currentId })
         );
-
         this.selectedTabIndex.set(1);
         this.notify('Personal info updated.');
       }
@@ -383,7 +595,7 @@ export class MemberFormComponent implements OnInit {
     }
   }
 
-  // ==================== GENERIC SAVE-AND-NEXT FOR SECTIONS II–VI ====================
+  // ==================== GENERIC SAVE ====================
   private async saveSection(sectionKey: string): Promise<void> {
     const currentId = this.memberId();
 
@@ -398,7 +610,7 @@ export class MemberFormComponent implements OnInit {
 
     try {
       for (const row of section.formArray().value) {
-        if (!row.id && row[section.requiredField]?.trim()) {
+        if (!row.id && row[section.requiredField]) {
           await firstValueFrom(section.addRequest(currentId, row));
         }
       }
@@ -429,11 +641,25 @@ export class MemberFormComponent implements OnInit {
     return map[sectionKey];
   }
 
-  saveAndNextEducation(): Promise<void> { return this.saveSection('education'); }
-  saveAndNextTraining(): Promise<void> { return this.saveSection('training'); }
-  saveAndNextOtherExperience(): Promise<void> { return this.saveSection('otherExperience'); }
-  saveAndNextLeadership(): Promise<void> { return this.saveSection('leadership'); }
-  saveAndFinishReward(): Promise<void> { return this.saveSection('reward'); }
+  saveAndNextEducation(): Promise<void> {
+    return this.saveSection('education');
+  }
+
+  saveAndNextTraining(): Promise<void> {
+    return this.saveSection('training');
+  }
+
+  saveAndNextOtherExperience(): Promise<void> {
+    return this.saveSection('otherExperience');
+  }
+
+  saveAndNextLeadership(): Promise<void> {
+    return this.saveSection('leadership');
+  }
+
+  saveAndFinishReward(): Promise<void> {
+    return this.saveSection('reward');
+  }
 
   // ==================== TAB NAVIGATION ====================
   goToTab(index: number): void {

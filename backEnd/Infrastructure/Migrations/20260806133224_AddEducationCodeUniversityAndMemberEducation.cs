@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace EEPUM.Infrastructure.Migrations
 {
     /// <inheritdoc />
-    public partial class AddIdentityAndAuth : Migration
+    public partial class AddEducationCodeUniversityAndMemberEducation : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -52,6 +52,35 @@ namespace EEPUM.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
+                name: "EducationCodes",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    EducationType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Achievement = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_EducationCodes", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Locations",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    LocationName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Locations", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
                 name: "Members",
                 columns: table => new
                 {
@@ -75,6 +104,20 @@ namespace EEPUM.Infrastructure.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Members", x => x.Id);
+                });
+
+            migrationBuilder.CreateTable(
+                name: "Universities",
+                columns: table => new
+                {
+                    Id = table.Column<int>(type: "int", nullable: false)
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UniversityName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Code = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_Universities", x => x.Id);
                 });
 
             migrationBuilder.CreateTable(
@@ -184,53 +227,6 @@ namespace EEPUM.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "MemberApprovals",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    MemberId = table.Column<int>(type: "int", nullable: false),
-                    LeaderSignatureName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    LeaderApprovalDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    AssociationOfficerName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    AssociationOfficerDate = table.Column<DateTime>(type: "datetime2", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MemberApprovals", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MemberApprovals_Members_MemberId",
-                        column: x => x.MemberId,
-                        principalTable: "Members",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "MemberEducations",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    MemberId = table.Column<int>(type: "int", nullable: false),
-                    EducationType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
-                    Achievement = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    SchoolCollegeUniversity = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false),
-                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Remark = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MemberEducations", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MemberEducations_Members_MemberId",
-                        column: x => x.MemberId,
-                        principalTable: "Members",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
                 name: "MemberLeadershipServices",
                 columns: table => new
                 {
@@ -272,35 +268,6 @@ namespace EEPUM.Infrastructure.Migrations
                     table.PrimaryKey("PK_MemberOtherExperiences", x => x.Id);
                     table.ForeignKey(
                         name: "FK_MemberOtherExperiences_Members_MemberId",
-                        column: x => x.MemberId,
-                        principalTable: "Members",
-                        principalColumn: "Id",
-                        onDelete: ReferentialAction.Cascade);
-                });
-
-            migrationBuilder.CreateTable(
-                name: "MemberPensions",
-                columns: table => new
-                {
-                    Id = table.Column<int>(type: "int", nullable: false)
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    MemberId = table.Column<int>(type: "int", nullable: false),
-                    PensionNumber = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
-                    ContributionStartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    MonthlyEmployeeContribution = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    MonthlyEmployerContribution = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    TotalContributed = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Status = table.Column<int>(type: "int", nullable: false),
-                    RetirementDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    BeneficiaryName = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    BeneficiaryRelationship = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true)
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_MemberPensions", x => x.Id);
-                    table.ForeignKey(
-                        name: "FK_MemberPensions_Members_MemberId",
                         column: x => x.MemberId,
                         principalTable: "Members",
                         principalColumn: "Id",
@@ -354,24 +321,36 @@ namespace EEPUM.Infrastructure.Migrations
                 });
 
             migrationBuilder.CreateTable(
-                name: "PensionContributions",
+                name: "MemberEducations",
                 columns: table => new
                 {
                     Id = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    MemberPensionId = table.Column<int>(type: "int", nullable: false),
-                    ContributionDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    EmployeeAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    EmployerAmount = table.Column<decimal>(type: "decimal(18,2)", nullable: false),
-                    Notes = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    MemberId = table.Column<int>(type: "int", nullable: false),
+                    EducationCodeId = table.Column<int>(type: "int", nullable: false),
+                    UniversityId = table.Column<int>(type: "int", nullable: false),
+                    Date = table.Column<DateTime>(type: "datetime2", nullable: false),
+                    Remark = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
                 constraints: table =>
                 {
-                    table.PrimaryKey("PK_PensionContributions", x => x.Id);
+                    table.PrimaryKey("PK_MemberEducations", x => x.Id);
                     table.ForeignKey(
-                        name: "FK_PensionContributions_MemberPensions_MemberPensionId",
-                        column: x => x.MemberPensionId,
-                        principalTable: "MemberPensions",
+                        name: "FK_MemberEducations_EducationCodes_EducationCodeId",
+                        column: x => x.EducationCodeId,
+                        principalTable: "EducationCodes",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_MemberEducations_Members_MemberId",
+                        column: x => x.MemberId,
+                        principalTable: "Members",
+                        principalColumn: "Id",
+                        onDelete: ReferentialAction.Cascade);
+                    table.ForeignKey(
+                        name: "FK_MemberEducations_Universities_UniversityId",
+                        column: x => x.UniversityId,
+                        principalTable: "Universities",
                         principalColumn: "Id",
                         onDelete: ReferentialAction.Cascade);
                 });
@@ -416,15 +395,19 @@ namespace EEPUM.Infrastructure.Migrations
                 filter: "[NormalizedUserName] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
-                name: "IX_MemberApprovals_MemberId",
-                table: "MemberApprovals",
-                column: "MemberId",
-                unique: true);
+                name: "IX_MemberEducations_EducationCodeId",
+                table: "MemberEducations",
+                column: "EducationCodeId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MemberEducations_MemberId",
                 table: "MemberEducations",
                 column: "MemberId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_MemberEducations_UniversityId",
+                table: "MemberEducations",
+                column: "UniversityId");
 
             migrationBuilder.CreateIndex(
                 name: "IX_MemberLeadershipServices_MemberId",
@@ -435,18 +418,6 @@ namespace EEPUM.Infrastructure.Migrations
                 name: "IX_MemberOtherExperiences_MemberId",
                 table: "MemberOtherExperiences",
                 column: "MemberId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MemberPensions_MemberId",
-                table: "MemberPensions",
-                column: "MemberId",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_MemberPensions_PensionNumber",
-                table: "MemberPensions",
-                column: "PensionNumber",
-                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_MemberRewards_MemberId",
@@ -463,11 +434,6 @@ namespace EEPUM.Infrastructure.Migrations
                 name: "IX_MemberTrainings_MemberId",
                 table: "MemberTrainings",
                 column: "MemberId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_PensionContributions_MemberPensionId",
-                table: "PensionContributions",
-                column: "MemberPensionId");
         }
 
         /// <inheritdoc />
@@ -489,7 +455,7 @@ namespace EEPUM.Infrastructure.Migrations
                 name: "AspNetUserTokens");
 
             migrationBuilder.DropTable(
-                name: "MemberApprovals");
+                name: "Locations");
 
             migrationBuilder.DropTable(
                 name: "MemberEducations");
@@ -507,16 +473,16 @@ namespace EEPUM.Infrastructure.Migrations
                 name: "MemberTrainings");
 
             migrationBuilder.DropTable(
-                name: "PensionContributions");
-
-            migrationBuilder.DropTable(
                 name: "AspNetRoles");
 
             migrationBuilder.DropTable(
                 name: "AspNetUsers");
 
             migrationBuilder.DropTable(
-                name: "MemberPensions");
+                name: "EducationCodes");
+
+            migrationBuilder.DropTable(
+                name: "Universities");
 
             migrationBuilder.DropTable(
                 name: "Members");

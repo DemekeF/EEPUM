@@ -1,173 +1,152 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { Component, OnInit, signal } from '@angular/core';
+import { NgFor, NgIf, NgSwitch, NgSwitchCase, DecimalPipe, DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
-import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
-import { MatInputModule } from '@angular/material/input';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatNativeDateModule } from '@angular/material/core';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTableModule } from '@angular/material/table';
-import { MatTooltipModule } from '@angular/material/tooltip';
+import { firstValueFrom } from 'rxjs';
 
 import { MemberService } from '../../core/services/member.service';
-import { MemberSummary } from '../../core/models/member.model';
 
-interface ReportSummary {
-  total: number;
-  active: number;
-  inactive: number;
-  male: number;
-  female: number;
+interface ReportCard {
+  title: string;
+  description: string;
+  icon: string;
+  color: string;
+  type: string;
 }
 
 @Component({
   selector: 'app-reports',
   standalone: true,
   imports: [
-    CommonModule,
+    NgFor,
+    NgIf,
+    NgSwitch,        // ← added
+    NgSwitchCase,    // ← added
+    DecimalPipe,
+    DatePipe,
     FormsModule,
     RouterLink,
     MatCardModule,
-    MatButtonModule,
     MatIconModule,
+    MatButtonModule,
     MatFormFieldModule,
     MatSelectModule,
-    MatInputModule,
-    MatDatepickerModule,
-    MatNativeDateModule,
     MatProgressSpinnerModule,
-    MatTableModule,
-    MatTooltipModule
+    MatTableModule
   ],
   templateUrl: './reports.component.html',
   styleUrls: ['./reports.component.scss']
 })
 export class ReportsComponent implements OnInit {
-  loading = true;
-  members: MemberSummary[] = [];
-  filtered: MemberSummary[] = [];
 
-  // Filters
-  statusFilter = 'all';
-  sexFilter = 'all';
-  searchTerm = '';
+  isLoading = signal(false);
+  selectedReport = signal<string | null>(null);
 
-  summary: ReportSummary = {
-    total: 0,
-    active: 0,
-    inactive: 0,
-    male: 0,
-    female: 0
-  };
+  totalMembers = signal(0);
+  activeMembers = signal(0);
+  inactiveMembers = signal(0);
+  byLocation = signal<{ name: string; count: number }[]>([]);
+  byJobCode = signal<{ name: string; count: number }[]>([]);
+  byStatus = signal<{ name: string; count: number }[]>([]);
 
-  displayedColumns = ['fullName', 'memberIdNumber', 'sex', 'mobilePhone', 'status'];
+  reportCards: ReportCard[] = [
+    {
+      title: 'Members by Status',
+      description: 'Active vs Inactive members',
+      icon: 'pie_chart',
+      color: '#1a237e',
+      type: 'status'
+    },
+    {
+      title: 'Members by Location',
+      description: 'Count per substation / plant',
+      icon: 'location_on',
+      color: '#1565c0',
+      type: 'location'
+    },
+    {
+      title: 'Members by Job Code',
+      description: 'Count per job title',
+      icon: 'work',
+      color: '#6a1b9a',
+      type: 'job'
+    },
+    {
+      title: 'Full Member List',
+      description: 'Export-ready member summary',
+      icon: 'list_alt',
+      color: '#00838f',
+      type: 'list'
+    }
+  ];
+
+  members = signal<any[]>([]);
+  displayedColumns = ['memberIdNumber', 'fullName', 'locationName', 'jobName', 'status', 'mobilePhone'];
 
   constructor(private memberService: MemberService) {}
 
   ngOnInit(): void {
-    this.load();
+    this.loadSummary();
   }
 
-  load(): void {
-    this.loading = true;
-    this.memberService.getAll().subscribe({
-      next: (data) => {
-        this.members = data;
-        this.applyFilters();
-        this.loading = false;
-      },
-      error: () => {
-        this.loading = false;
-      }
-    });
-  }
+  // ✅ public so template can call it
+  async loadSummary(): Promise<void> {
+    this.isLoading.set(true);
+    try {
+      const members = await firstValueFrom(this.memberService.getAll()).catch(() => []);
+      this.members.set(members);
 
-  applyFilters(): void {
-    let list = [...this.members];
+      this.totalMembers.set(members.length);
+      this.activeMembers.set(members.filter(m => m.status === 'Active').length);
+      this.inactiveMembers.set(members.length - this.activeMembers());
 
-    if (this.statusFilter !== 'all') {
-      list = list.filter(m =>
-        (m.status || '').toLowerCase() === this.statusFilter.toLowerCase()
+      const locMap = new Map<string, number>();
+      members.forEach(m => {
+        const key = m.locationName || 'Not assigned';
+        locMap.set(key, (locMap.get(key) || 0) + 1);
+      });
+      this.byLocation.set(
+        Array.from(locMap.entries())
+          .map(([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count)
       );
-    }
 
-    if (this.sexFilter !== 'all') {
-      list = list.filter(m =>
-        ((m as any).sex || '').toLowerCase() === this.sexFilter.toLowerCase()
+      const jobMap = new Map<string, number>();
+      members.forEach(m => {
+        const key = m.jobName || 'Not assigned';
+        jobMap.set(key, (jobMap.get(key) || 0) + 1);
+      });
+      this.byJobCode.set(
+        Array.from(jobMap.entries())
+          .map(([name, count]) => ({ name, count }))
+          .sort((a, b) => b.count - a.count)
       );
+
+      this.byStatus.set([
+        { name: 'Active', count: this.activeMembers() },
+        { name: 'Inactive', count: this.inactiveMembers() }
+      ]);
+    } finally {
+      this.isLoading.set(false);
     }
-
-    if (this.searchTerm.trim()) {
-      const term = this.searchTerm.toLowerCase().trim();
-      list = list.filter(m =>
-        m.fullName?.toLowerCase().includes(term) ||
-        m.memberIdNumber?.toLowerCase().includes(term)
-      );
-    }
-
-    this.filtered = list;
-    this.buildSummary();
   }
 
-  private buildSummary(): void {
-    this.summary = {
-      total: this.filtered.length,
-      active: this.filtered.filter(m => m.status?.toLowerCase() === 'active').length,
-      inactive: this.filtered.filter(m => m.status?.toLowerCase() === 'inactive').length,
-      male: this.filtered.filter(m => (m as any).sex?.toLowerCase() === 'male').length,
-      female: this.filtered.filter(m => (m as any).sex?.toLowerCase() === 'female').length
-    };
+  openReport(type: string): void {
+    this.selectedReport.set(type);
   }
 
-  clearFilters(): void {
-    this.statusFilter = 'all';
-    this.sexFilter = 'all';
-    this.searchTerm = '';
-    this.applyFilters();
+  closeReport(): void {
+    this.selectedReport.set(null);
   }
 
-  initials(fullName: string): string {
-    return fullName
-      .split(' ')
-      .filter(Boolean)
-      .slice(0, 2)
-      .map(n => n[0]?.toUpperCase())
-      .join('');
-  }
-
-  statusClass(status: string): string {
-    const s = (status || '').toLowerCase();
-    if (s === 'active') return 'status-active';
-    if (s === 'inactive') return 'status-inactive';
-    return 'status-other';
-  }
-
-  /** Simple CSV export of the current filtered list */
-  exportCsv(): void {
-    if (!this.filtered.length) return;
-
-    const headers = ['Full Name', 'Member ID', 'Sex', 'Mobile Phone', 'Status'];
-    const rows = this.filtered.map(m => [
-      `"${m.fullName || ''}"`,
-      `"${m.memberIdNumber || ''}"`,
-      `"${(m as any).sex || ''}"`,
-      `"${(m as any).mobilePhone || ''}"`,
-      `"${m.status || ''}"`
-    ]);
-
-    const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `members-report-${new Date().toISOString().slice(0, 10)}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+  print(): void {
+    window.print();
   }
 }

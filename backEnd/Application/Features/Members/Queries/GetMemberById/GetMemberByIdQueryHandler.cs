@@ -23,72 +23,93 @@ public class GetMemberByIdQueryHandler
         var repository = _unitOfWork.Repository<Member>();
 
         var member = await repository
-    .GetQueryable()
-    .Include(m => m.Education)
-    .Include(m => m.Training)
-    .Include(m => m.OtherExperience)
-    .Include(m => m.LeadershipServices)
-    .Include(m => m.Rewards)
-    .FirstOrDefaultAsync(m => m.Id == request.Id, cancellationToken);
-
-        if (member == null)
-            return null;
-
-        return new MemberDto
-        {
-            Id = member.Id,
-            MemberIdNumber = member.MemberIdNumber,
-            FullName = member.FullName,
-            MobilePhone = member.MobilePhone,
-            Email = member.Email,
-
-            Education = member.Education.Select(e => new MemberEducationDto
+            .GetQueryable()
+            .Where(m => m.Id == request.Id)
+            .Select(m => new MemberDto
             {
-                Id = e.Id,
-                EducationType = e.EducationType,
-                Achievement = e.Achievement,
-                SchoolCollegeUniversity = e.SchoolCollegeUniversity,
-                Date = e.Date,
-                Remark = e.Remark
-            }).ToList(),
+                // ===== Personal Info =====
+                Id = m.Id,
+                MemberIdNumber = m.MemberIdNumber,
+                FullName = m.FullName,
+                Sex = m.Sex,
+                GFatherName = m.GFatherName,
+                BirthDate = m.BirthDate,
+                StartingDate = m.StartingDate,
+                Email = m.Email,
+                MobilePhone = m.MobilePhone,
+                PhotoUrl = m.PhotoUrl,
+                Status = m.Status,
 
-            Training = member.Training.Select(t => new MemberTrainingDto
-            {
-                Id = t.Id,
-                TypeOfTraining = t.TypeOfTraining,
-                NameOfInstitution = t.NameOfInstitution,
-                BeginningDate = t.BeginningDate,
-                EndingDate = t.EndingDate
-            }).ToList(),
+                // ===== Location =====
+                LocationId = m.LocationId,
+                LocationName = m.Location != null ? m.Location.LocationName : null,
+                LocationCode = m.Location != null ? m.Location.Code : null,
 
-            OtherExperience = member.OtherExperience.Select(o => new MemberOtherExperienceDto
-            {
-                Id = o.Id,
-                JobTitle = o.JobTitle,
-                CompanyRegionCityWorda = o.CompanyRegionCityWorda,
-                BeginningDate = o.BeginningDate,
-                EndingDate = o.EndingDate,
-                ServiceYearsExperience = o.ServiceYearsExperience
-            }).ToList(),
+                // ===== Job Code =====
+                JobCodeId = m.JobCodeId,
+                JobName = m.JobCode != null ? m.JobCode.JobName : null,
+                JobCode = m.JobCode != null ? m.JobCode.Code : null,
 
-            LeadershipServices = member.LeadershipServices.Select(l => new MemberLeadershipServiceDto
-            {
-                Id = l.Id,
-                TypeOfExperience = l.TypeOfExperience,
-                CompanyRegionCityWorda = l.CompanyRegionCityWorda,
-                BeginningDate = l.BeginningDate,
-                EndingDate = l.EndingDate,
-                Salary = l.Salary
-            }).ToList(),
+                // ===== Education =====
+                Education = m.Education.Select(e => new MemberEducationDto
+                {
+                    Id = e.Id,
+                    MemberId = e.MemberId,
+                    EducationCodeId = e.EducationCodeId,
+                    EducationType = e.EducationCode != null ? e.EducationCode.EducationType : null,
+                    Code = e.EducationCode != null ? e.EducationCode.Code : null,
+                    Achievement = e.EducationCode != null ? e.EducationCode.Achievement : null,
+                    UniversityId = e.UniversityId,
+                    UniversityName = e.University != null ? e.University.UniversityName : null,
+                    UniversityCode = e.University != null ? e.University.Code : null,
+                    Date = e.Date,
+                    Remark = e.Remark
+                }).ToList(),
 
-            Rewards = member.Rewards.Select(r => new MemberRewardDto
-            {
-                Id = r.Id,
-                TypeOfReward = r.TypeOfReward,
-                RewardBy = r.RewardBy,
-                DateOfReward = r.DateOfReward,
-                ReasonForReward = r.ReasonForReward
-            }).ToList()
-        };
+                // ===== Training =====
+                Training = m.Training.Select(t => new MemberTrainingDto
+                {
+                    Id = t.Id,
+                    TypeOfTraining = t.TypeOfTraining,
+                    NameOfInstitution = t.NameOfInstitution,
+                    BeginningDate = t.BeginningDate,
+                    EndingDate = t.EndingDate
+                }).ToList(),
+
+                // ===== Other Experience =====
+                OtherExperience = m.OtherExperience.Select(o => new MemberOtherExperienceDto
+                {
+                    Id = o.Id,
+                    JobTitle = o.JobTitle,
+                    CompanyRegionCityWorda = o.CompanyRegionCityWorda,
+                    BeginningDate = o.BeginningDate,
+                    EndingDate = o.EndingDate,
+                    ServiceYearsExperience = o.ServiceYearsExperience
+                }).ToList(),
+
+                // ===== Leadership =====
+                LeadershipServices = m.LeadershipServices.Select(l => new MemberLeadershipServiceDto
+                {
+                    Id = l.Id,
+                    TypeOfExperience = l.TypeOfExperience,
+                    CompanyRegionCityWorda = l.CompanyRegionCityWorda,
+                    BeginningDate = l.BeginningDate,
+                    EndingDate = l.EndingDate,
+                    Salary = l.Salary
+                }).ToList(),
+
+                // ===== Rewards =====
+                Rewards = m.Rewards.Select(r => new MemberRewardDto
+                {
+                    Id = r.Id,
+                    TypeOfReward = r.TypeOfReward,
+                    RewardBy = r.RewardBy,
+                    DateOfReward = r.DateOfReward,
+                    ReasonForReward = r.ReasonForReward
+                }).ToList()
+            })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return member;
     }
 }

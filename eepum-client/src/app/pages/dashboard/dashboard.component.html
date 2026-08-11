@@ -5,7 +5,7 @@
       <h1>Dashboard</h1>
       <p class="subtitle">Member & Pension Management Overview</p>
     </div>
-    <button mat-raised-button routerLink="/members/new">
+    <button mat-raised-button color="primary" routerLink="/members/new">
       <mat-icon>person_add</mat-icon>
       New Member
     </button>
@@ -19,6 +19,7 @@
 
   <!-- Content -->
   <div *ngIf="!isLoading()">
+
     <!-- Stats Cards -->
     <div class="stats-grid">
       <mat-card
@@ -39,6 +40,30 @@
       </mat-card>
     </div>
 
+    <!-- ========== MASTER DATA QUICK LINKS ========== -->
+    <h3 class="section-title">Master Data</h3>
+    <div class="master-grid">
+      <a
+        *ngFor="let item of masterItems()"
+        class="master-card"
+        [routerLink]="item.link"
+      >
+        <div
+          class="master-icon"
+          [style.background]="item.color + '18'"
+          [style.color]="item.color"
+        >
+          <mat-icon>{{ item.icon }}</mat-icon>
+        </div>
+        <div class="master-info">
+          <h4>{{ item.title }}</h4>
+          <p>{{ item.description }}</p>
+          <span class="master-count">{{ item.count | number }} items</span>
+        </div>
+        <mat-icon class="arrow">chevron_right</mat-icon>
+      </a>
+    </div>
+
     <!-- Recent Members -->
     <mat-card class="recent-card">
       <div class="card-header">
@@ -53,17 +78,21 @@
           <tr>
             <th>ID Number</th>
             <th>Full Name</th>
+            <th>Location</th>
+            <th>Job Code</th>
             <th>Status</th>
             <th></th>
           </tr>
         </thead>
         <tbody>
           <tr *ngFor="let m of recentMembers()">
-            <td>{{ m.memberIdNumber }}</td>
+            <td class="mono">{{ m.memberIdNumber }}</td>
             <td>{{ m.fullName }}</td>
+            <td>{{ m.locationName || '—' }}</td>
+            <td>{{ m.jobName || '—' }}</td>
             <td>
               <span class="status-badge" [class.active]="m.status === 1 || m.status === 'Active'">
-                {{ m.status === 1 || m.status === 'Active' ? 'Active' : 'Inactive' }}
+                {{ m.status === 1 || m.status === 'Active' ? 'Active' : m.status }}
               </span>
             </td>
             <td>
@@ -73,5 +102,6 @@
         </tbody>
       </table>
     </mat-card>
+
   </div>
 </div>

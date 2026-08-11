@@ -50,14 +50,6 @@ interface NavItem {
 
       <!-- User + Logout -->
       <div class="sidebar-user" *ngIf="authService.currentUser as user">
-        <!-- <div class="user-info">
-          <mat-icon>account_circle</mat-icon>
-          <div class="user-text">
-            <span class="user-name">{{ user.fullName }}</span>
-            <span class="user-email">{{ user.email }}</span>
-          </div>
-        </div> -->
-
         <button mat-stroked-button
                 class="logout-btn"
                 (click)="logout()"
@@ -79,6 +71,10 @@ export class SidebarComponent {
   navItems: NavItem[] = [
     { path: '/dashboard', label: 'Dashboard', icon: 'dashboard', exact: true },
     { path: '/members', label: 'Members', icon: 'group' },
+    { path: '/locations', label: 'Locations', icon: 'location_on' },
+    { path: '/job-codes', label: 'Job Codes', icon: 'work' },
+    { path: '/education-codes', label: 'Education Codes', icon: 'school' },
+    { path: '/universities', label: 'Universities', icon: 'account_balance' },
     { path: '/pension', label: 'Pension', icon: 'savings' },
     { path: '/reports', label: 'Reports', icon: 'bar_chart' },
   ];

@@ -10,12 +10,10 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { CommonModule } from '@angular/common';
 
 import { MemberService } from '../../core/services/member.service';
 import { MemberSummary } from '../../core/models/member.model';
-// import { MemberDetailDialogComponent } from '../member-detail/member-detail-dialog.component';
-import { CommonModule } from '@angular/common';
-// import { MemberDetailDialogComponent } from './member-detail-dialog/member-detail-dialog.component';
 
 @Component({
   selector: 'app-member-list',
@@ -42,7 +40,16 @@ export class MemberListComponent implements OnInit {
   term = '';
   loading = false;
 
-  displayedColumns: string[] = ['fullName', 'memberIdNumber', 'mobilePhone', 'status', 'actions'];
+  // Added location + jobCode columns
+  displayedColumns: string[] = [
+    'fullName',
+    'memberIdNumber',
+    'location',
+    'jobCode',
+    'mobilePhone',
+    'status',
+    'actions',
+  ];
 
   constructor(
     private memberService: MemberService,
@@ -77,17 +84,23 @@ export class MemberListComponent implements OnInit {
     this.load();
   }
 
-  // Quick client-side filter on top of whatever the backend returned;
-  // swap for a server-side call in load() if the member list grows large.
   get filteredMembers(): MemberSummary[] {
     if (!this.term.trim()) return this.members;
+
     const q = this.term.toLowerCase();
     return this.members.filter(
-      (m) => m.fullName.toLowerCase().includes(q) || m.memberIdNumber.toLowerCase().includes(q),
+      (m) =>
+        m.fullName?.toLowerCase().includes(q) ||
+        m.memberIdNumber?.toLowerCase().includes(q) ||
+        m.locationName?.toLowerCase().includes(q) ||
+        m.locationCode?.toLowerCase().includes(q) ||
+        m.jobName?.toLowerCase().includes(q) ||
+        m.jobCode?.toLowerCase().includes(q)
     );
   }
 
   initials(fullName: string): string {
+    if (!fullName) return '?';
     return fullName
       .split(' ')
       .filter(Boolean)

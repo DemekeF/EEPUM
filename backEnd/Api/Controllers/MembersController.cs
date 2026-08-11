@@ -1,5 +1,4 @@
 using EEPUM.Application.Features.Members.Commands.CreateMember;
-using EEPUM.Application.Features.Members.Commands.CreateMemberEducation;
 using EEPUM.Application.Features.Members.Commands.CreateMemberTraining;
 using EEPUM.Application.Features.Members.Commands.CreateMemberOtherExperience;
 using EEPUM.Application.Features.Members.Commands.CreateMemberLeadershipService;
@@ -10,6 +9,8 @@ using EEPUM.Application.Features.Members.Queries.GetMembers;
 using EEPUM.Application.Features.Members.Queries.GetMemberById;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using EEPUM.Application.Features.Education.Commands.CreateMemberEducation;
+using EEPUM.Application.Features.Education.Queries.GetMemberEducations;
 
 namespace EEPUM.Api.Controllers;
 
@@ -24,10 +25,12 @@ public class MembersController : ControllerBase
         _mediator = mediator;
     }
 
+    // ==================== MEMBER ====================
+
     [HttpPost]
     public async Task<IActionResult> CreateMember(
-    [FromBody] CreateMemberCommand command,
-    CancellationToken cancellationToken)
+        [FromBody] CreateMemberCommand command,
+        CancellationToken cancellationToken)
     {
         var result = await _mediator.Send(command, cancellationToken);
         return Ok(result);
@@ -75,7 +78,20 @@ public class MembersController : ControllerBase
         return NoContent();
     }
 
-  
+    // ==================== EDUCATION ====================
+
+    [HttpGet("{memberId:int}/educations")]
+    public async Task<IActionResult> GetMemberEducations(
+        int memberId,
+        CancellationToken cancellationToken)
+    {
+        var result = await _mediator.Send(
+            new GetMemberEducationsQuery(memberId),
+            cancellationToken);
+
+        return Ok(result);
+    }
+
     [HttpPost("{memberId:int}/educations")]
     public async Task<IActionResult> CreateMemberEducation(
         int memberId,
@@ -86,6 +102,8 @@ public class MembersController : ControllerBase
         await _mediator.Send(command, cancellationToken);
         return NoContent();
     }
+
+    // ==================== TRAINING ====================
 
     [HttpPost("{memberId:int}/trainings")]
     public async Task<IActionResult> CreateMemberTraining(
@@ -98,6 +116,8 @@ public class MembersController : ControllerBase
         return NoContent();
     }
 
+    // ==================== OTHER EXPERIENCE ====================
+
     [HttpPost("{memberId:int}/other-experiences")]
     public async Task<IActionResult> CreateMemberOtherExperience(
         int memberId,
@@ -109,6 +129,7 @@ public class MembersController : ControllerBase
         return NoContent();
     }
 
+    // ==================== LEADERSHIP ====================
 
     [HttpPost("{memberId:int}/leadership-services")]
     public async Task<IActionResult> CreateMemberLeadershipService(
@@ -120,6 +141,8 @@ public class MembersController : ControllerBase
         await _mediator.Send(command, cancellationToken);
         return NoContent();
     }
+
+    // ==================== REWARD ====================
 
     [HttpPost("{memberId:int}/rewards")]
     public async Task<IActionResult> CreateMemberReward(

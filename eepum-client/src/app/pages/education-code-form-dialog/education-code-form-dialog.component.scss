@@ -1,0 +1,49 @@
+
+.list-page {
+  padding: 24px;
+}
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+
+  h2 { margin: 0; font-size: 22px; }
+  .subtitle { margin: 4px 0 0; color: #757575; font-size: 14px; }
+}
+
+.toolbar {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  align-items: center;
+
+  .search { flex: 1; max-width: 380px; }
+}
+
+.loading, .empty {
+  display: flex;
+  justify-content: center;
+  padding: 48px;
+  color: #757575;
+}
+
+.data-table {
+  width: 100%;
+}
+
+.code-badge {
+  background: #e3f2fd;
+  color: #1565c0;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.actions-col {
+  width: 110px;
+  text-align: right;
+}

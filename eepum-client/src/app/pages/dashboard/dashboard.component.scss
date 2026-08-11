@@ -117,7 +117,106 @@
   font-size: 0.85rem;
   font-weight: 600;
   text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
+/* ===========================
+   MASTER DATA
+=========================== */
+.section-title {
+  margin: 8px 0 16px;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1a237e;
+}
+
+.master-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.master-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid #e8eaf0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  text-decoration: none;
+  color: #212121;
+  transition: all 0.25s ease;
+  cursor: pointer;
+
+  &:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.12);
+    border-color: #c5cae9;
+  }
+
+  .master-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    /* solid background so icon is always visible */
+    background: #e8eaf6 !important;
+    color: #1a237e !important;
+
+    mat-icon {
+      font-size: 28px;
+      width: 28px;
+      height: 28px;
+      color: inherit;
+    }
+  }
+
+  .master-info {
+    flex: 1;
+    min-width: 0;
+
+    h4 {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1a237e;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.8rem;
+      color: #616161;
+    }
+
+    .master-count {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #1a237e;
+      background: #e8eaf6;
+      padding: 3px 10px;
+      border-radius: 20px;
+    }
+  }
+
+  .arrow {
+    color: #5c6bc0 !important;   /* visible blue-grey */
+    flex-shrink: 0;
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+}
+
 
 /* ===========================
    RECENT MEMBERS
@@ -148,6 +247,10 @@
     color: #1565c0;
     text-decoration: none;
     font-weight: 600;
+
+    &:hover {
+      text-decoration: underline;
+    }
   }
 }
 
@@ -165,11 +268,14 @@
   font-weight: 600;
   padding: 16px 20px;
   border-bottom: 1px solid #ececec;
+  text-align: left;
+  font-size: 0.85rem;
 }
 
 .recent-table td {
   padding: 16px 20px;
   border-bottom: 1px solid #f1f1f1;
+  font-size: 0.9rem;
 }
 
 .recent-table tbody tr {
@@ -178,6 +284,11 @@
 
 .recent-table tbody tr:hover {
   background: #f8faff;
+}
+
+.mono {
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.85rem;
 }
 
 .member-cell {
@@ -219,10 +330,10 @@
   color: #1565c0;
   text-decoration: none;
   font-weight: 600;
-}
 
-.link:hover {
-  text-decoration: underline;
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 /* ===========================
@@ -241,6 +352,7 @@
   .dashboard-header {
     flex-direction: column;
     align-items: flex-start;
+    gap: 16px;
   }
 
   .recent-table {
@@ -251,4 +363,9 @@
   .stat-value {
     font-size: 1.8rem;
   }
+
+  .master-grid {
+    grid-template-columns: 1fr;
+  }
+  
 }

@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace EEPUM.Infrastructure.Migrations
 {
     [DbContext(typeof(EepumDbContext))]
-    [Migration("20260804112402_addinf")]
-    partial class addinf
+    [Migration("20260810053707_Addlocations")]
+    partial class Addlocations
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -94,6 +94,73 @@ namespace EEPUM.Infrastructure.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("EEPUM.Domain.Entities.EducationCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Achievement")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EducationType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("EducationCodes");
+                });
+
+            modelBuilder.Entity("EEPUM.Domain.Entities.JobCode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("JobName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("JobCodes");
+                });
+
+            modelBuilder.Entity("EEPUM.Domain.Entities.Location", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LocationName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Locations");
+                });
+
             modelBuilder.Entity("EEPUM.Domain.Entities.Member", b =>
                 {
                     b.Property<int>("Id")
@@ -119,6 +186,12 @@ namespace EEPUM.Infrastructure.Migrations
                     b.Property<string>("GFatherName")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("JobCodeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("LocationId")
+                        .HasColumnType("int");
 
                     b.Property<string>("MemberIdNumber")
                         .IsRequired()
@@ -153,6 +226,10 @@ namespace EEPUM.Infrastructure.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("JobCodeId");
+
+                    b.HasIndex("LocationId");
+
                     b.HasIndex("MemberIdNumber")
                         .IsUnique();
 
@@ -167,18 +244,11 @@ namespace EEPUM.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<string>("Achievement")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
-
                     b.Property<DateTime>("Date")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("EducationType")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)");
+                    b.Property<int>("EducationCodeId")
+                        .HasColumnType("int");
 
                     b.Property<int>("MemberId")
                         .HasColumnType("int");
@@ -186,19 +256,21 @@ namespace EEPUM.Infrastructure.Migrations
                     b.Property<string>("Remark")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("SchoolCollegeUniversity")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("nvarchar(200)");
+                    b.Property<int>("UniversityId")
+                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("EducationCodeId");
+
                     b.HasIndex("MemberId");
+
+                    b.HasIndex("UniversityId");
 
                     b.ToTable("MemberEducations");
                 });
 
-            modelBuilder.Entity("MemberApproval", b =>
+            modelBuilder.Entity("EEPUM.Domain.Entities.University", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -206,27 +278,17 @@ namespace EEPUM.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime?>("AssociationOfficerDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("AssociationOfficerName")
+                    b.Property<string>("Code")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<DateTime?>("LeaderApprovalDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<string>("LeaderSignatureName")
+                    b.Property<string>("UniversityName")
+                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
-
-                    b.Property<int>("MemberId")
-                        .HasColumnType("int");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("MemberId")
-                        .IsUnique();
-
-                    b.ToTable("MemberApprovals");
+                    b.ToTable("Universities");
                 });
 
             modelBuilder.Entity("MemberLeadershipService", b =>
@@ -301,60 +363,6 @@ namespace EEPUM.Infrastructure.Migrations
                     b.HasIndex("MemberId");
 
                     b.ToTable("MemberOtherExperiences");
-                });
-
-            modelBuilder.Entity("MemberPension", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<string>("BeneficiaryName")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("BeneficiaryRelationship")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<DateTime>("ContributionStartDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("MemberId")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("MonthlyEmployeeContribution")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("MonthlyEmployerContribution")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("PensionNumber")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("nvarchar(50)");
-
-                    b.Property<DateTime?>("RetirementDate")
-                        .HasColumnType("datetime2");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("int");
-
-                    b.Property<decimal>("TotalContributed")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MemberId")
-                        .IsUnique();
-
-                    b.HasIndex("PensionNumber")
-                        .IsUnique();
-
-                    b.ToTable("MemberPensions");
                 });
 
             modelBuilder.Entity("MemberReward", b =>
@@ -558,56 +566,46 @@ namespace EEPUM.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
-            modelBuilder.Entity("PensionContribution", b =>
+            modelBuilder.Entity("EEPUM.Domain.Entities.Member", b =>
                 {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.HasOne("EEPUM.Domain.Entities.JobCode", "JobCode")
+                        .WithMany("Members")
+                        .HasForeignKey("JobCodeId");
 
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    b.HasOne("EEPUM.Domain.Entities.Location", "Location")
+                        .WithMany("Members")
+                        .HasForeignKey("LocationId");
 
-                    b.Property<DateTime>("ContributionDate")
-                        .HasColumnType("datetime2");
+                    b.Navigation("JobCode");
 
-                    b.Property<decimal>("EmployeeAmount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<decimal>("EmployerAmount")
-                        .HasColumnType("decimal(18,2)");
-
-                    b.Property<int>("MemberPensionId")
-                        .HasColumnType("int");
-
-                    b.Property<string>("Notes")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("MemberPensionId");
-
-                    b.ToTable("PensionContributions");
+                    b.Navigation("Location");
                 });
 
             modelBuilder.Entity("EEPUM.Domain.Entities.MemberEducation", b =>
                 {
+                    b.HasOne("EEPUM.Domain.Entities.EducationCode", "EducationCode")
+                        .WithMany()
+                        .HasForeignKey("EducationCodeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("EEPUM.Domain.Entities.Member", "Member")
                         .WithMany("Education")
                         .HasForeignKey("MemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Member");
-                });
-
-            modelBuilder.Entity("MemberApproval", b =>
-                {
-                    b.HasOne("EEPUM.Domain.Entities.Member", "Member")
-                        .WithOne("Approval")
-                        .HasForeignKey("MemberApproval", "MemberId")
+                    b.HasOne("EEPUM.Domain.Entities.University", "University")
+                        .WithMany()
+                        .HasForeignKey("UniversityId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("EducationCode");
+
                     b.Navigation("Member");
+
+                    b.Navigation("University");
                 });
 
             modelBuilder.Entity("MemberLeadershipService", b =>
@@ -626,17 +624,6 @@ namespace EEPUM.Infrastructure.Migrations
                     b.HasOne("EEPUM.Domain.Entities.Member", "Member")
                         .WithMany("OtherExperience")
                         .HasForeignKey("MemberId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Member");
-                });
-
-            modelBuilder.Entity("MemberPension", b =>
-                {
-                    b.HasOne("EEPUM.Domain.Entities.Member", "Member")
-                        .WithOne("Pension")
-                        .HasForeignKey("MemberPension", "MemberId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -716,37 +703,27 @@ namespace EEPUM.Infrastructure.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("PensionContribution", b =>
+            modelBuilder.Entity("EEPUM.Domain.Entities.JobCode", b =>
                 {
-                    b.HasOne("MemberPension", "MemberPension")
-                        .WithMany("Contributions")
-                        .HasForeignKey("MemberPensionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Navigation("Members");
+                });
 
-                    b.Navigation("MemberPension");
+            modelBuilder.Entity("EEPUM.Domain.Entities.Location", b =>
+                {
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("EEPUM.Domain.Entities.Member", b =>
                 {
-                    b.Navigation("Approval");
-
                     b.Navigation("Education");
 
                     b.Navigation("LeadershipServices");
 
                     b.Navigation("OtherExperience");
 
-                    b.Navigation("Pension");
-
                     b.Navigation("Rewards");
 
                     b.Navigation("Training");
-                });
-
-            modelBuilder.Entity("MemberPension", b =>
-                {
-                    b.Navigation("Contributions");
                 });
 #pragma warning restore 612, 618
         }

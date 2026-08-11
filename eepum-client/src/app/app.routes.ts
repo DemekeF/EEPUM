@@ -63,6 +63,27 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./pages/report/reports.component').then((m) => m.ReportsComponent),
       },
+
+      { 
+        path: 'locations', 
+        loadComponent: () => 
+          import('./pages/location-list/location-list.component').then(m => m.LocationListComponent) 
+      },
+      { 
+        path: 'job-codes', 
+      loadComponent: () => 
+        import('./pages/job-code-list/job-code-list.component').then(m => m.JobCodeListComponent) 
+      },
+     { 
+      path: 'education-codes', 
+      loadComponent: () => 
+        import('./pages/education-code-list/education-code-list.component').then(m => m.EducationCodeListComponent) 
+     },
+     { 
+      path: 'universities', 
+      loadComponent: () => 
+        import('./pages/university-list/university-list.component').then(m => m.UniversityListComponent) 
+    },
     ],
   },
 

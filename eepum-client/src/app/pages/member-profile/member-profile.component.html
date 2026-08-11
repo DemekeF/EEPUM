@@ -49,7 +49,7 @@
         <div class="empty-tab" *ngIf="!member.education?.length">No education records.</div>
         <div class="row-card" *ngFor="let e of member.education">
           <strong>{{ e.educationType }}</strong> — {{ e.achievement }}
-          <div class="row-sub">{{ e.schoolCollegeUniversity }} &middot; {{ e.date | date }}</div>
+          <div class="row-sub">{{ e.universityName }} &middot; {{ e.date | date }}</div>
           <div class="row-sub" *ngIf="e.remark">{{ e.remark }}</div>
         </div>
       </mat-tab>

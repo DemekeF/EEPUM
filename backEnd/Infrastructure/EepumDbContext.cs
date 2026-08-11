@@ -16,10 +16,13 @@ public class EepumDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<MemberTraining> MemberTrainings => Set<MemberTraining>();
     public DbSet<MemberOtherExperience> MemberOtherExperiences => Set<MemberOtherExperience>();
     public DbSet<MemberLeadershipService> MemberLeadershipServices => Set<MemberLeadershipService>();
-    public DbSet<MemberReward> MemberRewards => Set<MemberReward>();
-    public DbSet<MemberApproval> MemberApprovals => Set<MemberApproval>();
-    public DbSet<MemberPension> MemberPensions => Set<MemberPension>();
-    public DbSet<PensionContribution> PensionContributions => Set<PensionContribution>();
+      public DbSet<MemberReward> MemberRewards => Set<MemberReward>();
+    public DbSet<EducationCode> EducationCodes => Set<EducationCode>();
+    public DbSet<University> Universities  =>Set<University>();
+      public DbSet<Location> Locations => Set<Location>();
+      public DbSet<JobCode> JobCodes => Set<JobCode>();
+
+    
 
     // ==================== Configurations ====================
     protected override void OnModelCreating(ModelBuilder builder)
@@ -71,44 +74,7 @@ public class EepumDbContext : IdentityDbContext<ApplicationUser>
                   .WithOne(r => r.Member)
                   .HasForeignKey(r => r.MemberId)
                   .OnDelete(DeleteBehavior.Cascade);
-
-            // One-to-One relationships
-            entity.HasOne(m => m.Approval)
-                  .WithOne(a => a.Member)
-                  .HasForeignKey<MemberApproval>(a => a.MemberId)
-                  .OnDelete(DeleteBehavior.Cascade);
-
-            entity.HasOne(m => m.Pension)
-                  .WithOne(p => p.Member)
-                  .HasForeignKey<MemberPension>(p => p.MemberId)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // ---------- MemberPension ----------
-        builder.Entity<MemberPension>(entity =>
-        {
-            entity.HasKey(p => p.Id);
-
-            entity.Property(p => p.PensionNumber)
-                  .IsRequired()
-                  .HasMaxLength(50);
-
-            entity.HasIndex(p => p.PensionNumber)
-                  .IsUnique();
-
-            entity.HasMany(p => p.Contributions)
-                  .WithOne(c => c.MemberPension)
-                  .HasForeignKey(c => c.MemberPensionId)
-                  .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        // ---------- Optional: extra configurations for other entities ----------
-        builder.Entity<MemberEducation>(entity =>
-        {
-            entity.Property(e => e.EducationType).IsRequired().HasMaxLength(100);
-            entity.Property(e => e.Achievement).IsRequired().HasMaxLength(200);
-            entity.Property(e => e.SchoolCollegeUniversity).IsRequired().HasMaxLength(200);
-        });
+            });
 
         builder.Entity<MemberTraining>(entity =>
         {

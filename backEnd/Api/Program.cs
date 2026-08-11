@@ -50,6 +50,10 @@ using (var scope = app.Services.CreateScope())
                          .GetRequiredService<EepumDbContext>();
     dbContext.Database.Migrate();
     await DbSeeder.SeedAsync(app.Services);
+    await UniversitySeeder.SeedAsync(dbContext);
+    await EducationCodeSeeder.SeedAsync(dbContext);
+    await JobCodeSeeder.SeedAsync(dbContext);
+    await LocationSeeder.SeedAsync(dbContext);
 }
 
 // ==================== Middleware Pipeline ====================

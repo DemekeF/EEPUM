@@ -31,7 +31,9 @@ public class CreateMemberCommandHandler
             StartingDate = request.StartingDate,
             Email = request.Email,
             MobilePhone = request.MobilePhone,
-            PhotoUrl = request.PhotoUrl
+            PhotoUrl = request.PhotoUrl,
+            LocationId = request.LocationId,
+            JobCodeId = request.JobCodeId
         };
 
         await memberRepository.AddAsync(member);

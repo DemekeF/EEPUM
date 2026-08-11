@@ -1,12 +1,31 @@
 export type Sex = 'Male' | 'Female';
 export type MembershipStatus = 'Active' | 'Inactive' | 'Suspended';
 
+// ==================== LOOKUPS ====================
+export interface Location {
+  id: number;
+  locationName: string;
+  code: string;
+}
+
+export interface JobCode {
+  id: number;
+  jobName: string;
+  code: string;
+}
+
+// ==================== MEMBER SECTIONS ====================
 export interface MemberEducation {
   id?: number;
-  educationType: string;
-  achievement: string;
-  schoolCollegeUniversity: string;
-  date: string;
+  memberId?: number;
+  educationCodeId?: number;
+  educationType?: string;
+  code?: string;
+  achievement?: string;
+  universityId?: number;
+  universityName?: string;
+  universityCode?: string;
+  date?: string;
   remark?: string;
 }
 
@@ -51,6 +70,7 @@ export interface MemberApproval {
   associationOfficerDate?: string;
 }
 
+// ==================== FULL MEMBER (Detail / Edit) ====================
 export interface Member {
   id: number;
   memberIdNumber: string;
@@ -63,6 +83,18 @@ export interface Member {
   mobilePhone: string;
   photoUrl?: string;
   status: MembershipStatus;
+
+  // Location
+  locationId?: number | null;
+  locationName?: string | null;
+  locationCode?: string | null;
+
+  // Job Code
+  jobCodeId?: number | null;
+  jobName?: string | null;
+  jobCode?: string | null;
+
+  // Collections
   education: MemberEducation[];
   training: MemberTraining[];
   otherExperience: MemberOtherExperience[];
@@ -71,9 +103,41 @@ export interface Member {
   approval?: MemberApproval;
 }
 
+// ==================== SUMMARY (List page) ====================
 export interface MemberSummary {
   id: number;
   memberIdNumber: string;
   fullName: string;
+  mobilePhone?: string;
+  photoUrl?: string | null;
   status: MembershipStatus;
+
+  // Location
+  locationId?: number | null;
+  locationName?: string | null;
+  locationCode?: string | null;
+
+  // Job Code
+  jobCodeId?: number | null;
+  jobName?: string | null;
+  jobCode?: string | null;
+}
+
+// ==================== CREATE / UPDATE DTOs ====================
+export interface CreateMemberDto {
+  memberIdNumber: string;
+  fullName: string;
+  sex: number | Sex;          // 1/2 or 'Male'/'Female'
+  gFatherName?: string;
+  birthDate: string;
+  startingDate: string;
+  email?: string;
+  mobilePhone: string;
+  photoUrl?: string | null;
+  locationId?: number | null;
+  jobCodeId?: number | null;
+}
+
+export interface UpdateMemberDto extends CreateMemberDto {
+  id: number;
 }
